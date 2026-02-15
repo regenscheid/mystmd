@@ -1,0 +1,490 @@
+title: Table Column Width Tests
+cases:
+  - title: All columns with percentage widths (sum to 100%)
+    mdast:
+      type: root
+      children:
+        - type: table
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  width: "30%" # Note: width is a string
+                  children: [{type: paragraph, children: [{type: text, value: foo}]}]
+                - type: tableCell
+                  width: "30%"
+                  children: [{type: paragraph, children: [{type: text, value: bar}]}]
+                - type: tableCell
+                  width: "40%"
+                  children: [{type: paragraph, children: [{type: text, value: zoo}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: baz}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: bim}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: bam}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
+      \toprule
+      foo & bar & zoo \\
+      baz & bim & bam \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: Percentage widths that do not sum to 100% (normalization)
+    mdast:
+      type: root
+      children:
+        - type: table
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  width: "30%"
+                  children: [{type: paragraph, children: [{type: text, value: A}]}]
+                - type: tableCell
+                  width: "30%"
+                  children: [{type: paragraph, children: [{type: text, value: B}]}]
+                - type: tableCell
+                  width: "30%"
+                  children: [{type: paragraph, children: [{type: text, value: C}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: D}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: E}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: F}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{0.900\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.333\linewidth-2\tabcolsep}p{\dimexpr 0.333\linewidth-2\tabcolsep}p{\dimexpr 0.333\linewidth-2\tabcolsep}}
+      \toprule
+      A & B & C \\
+      D & E & F \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: Single column with 100% width
+    mdast:
+      type: root
+      children:
+        - type: table
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  width: "100%"
+                  children: [{type: paragraph, children: [{type: text, value: FullWidth}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Content}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \toprule
+      FullWidth \\
+      Content \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: Table with no explicit widths (fallback to equal distribution)
+    mdast:
+      type: root
+      children:
+        - type: table
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: c1}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: c2}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: d1}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: d2}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \toprule
+      c1 & c2 \\
+      d1 & d2 \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: Numerical column widths (treated as percentages)
+    mdast:
+      type: root
+      children:
+        - type: table # Simulating output from a directive
+          # No specific overall table width, no multipage
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  width: 30 # Numerical, interpreted as 30%
+                  children: [{type: paragraph, children: [{type: text, value: Col1}]}]
+                - type: tableCell
+                  width: 70 # Numerical, interpreted as 70%
+                  children: [{type: paragraph, children: [{type: text, value: Col2}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: DataA}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: DataB}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.700\linewidth-2\tabcolsep}}
+      \toprule
+      Col1 & Col2 \\
+      DataA & DataB \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: Table-level width (percentage)
+    mdast:
+      type: root
+      children:
+        - type: table # Simulating output from a directive that added .width
+          width: "80%" # Overall table width
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell # No individual col widths, should be distributed
+                  children: [{type: paragraph, children: [{type: text, value: Alpha}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Beta}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Gamma}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Delta}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{0.800\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \toprule
+      Alpha & Beta \\
+      Gamma & Delta \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: Table-level width (absolute LaTeX length)
+    mdast:
+      type: root
+      children:
+        - type: table
+          width: "10cm" # Overall table width
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  width: "60%" # Col width relative to table width
+                  children: [{type: paragraph, children: [{type: text, value: Item}]}]
+                - type: tableCell
+                  width: "40%"
+                  children: [{type: paragraph, children: [{type: text, value: Value}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{10cm}{@{\extracolsep{\fill}}p{\dimexpr 0.600\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
+      \toprule
+      Item & Value \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: Multipage option (longtable)
+    mdast:
+      type: root
+      children:
+        - type: table
+          multipage: true # Use longtable
+          children:
+            - type: tableRow # No header row in this simple example for longtable
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Entry1}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Entry2}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: DataX}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: DataY}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{longtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \hline
+      Entry1 & Entry2 \\
+      DataX & DataY \\
+      \hline
+      \end{longtable}
+
+      \bigskip
+  - title: "Multipage option with table-level width (width ignored for longtable)" # Updated and quoted
+    mdast:
+      type: root
+      children:
+        - type: table
+          multipage: true
+          width: "90%" # This width is effectively ignored for longtable rendering
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  width: "25%" # Interpreted by getColumnWidths as 0.25
+                  children: [{type: paragraph, children: [{type: text, value: One}]}]
+                - type: tableCell
+                  width: "75%" # Interpreted by getColumnWidths as 0.75
+                  children: [{type: paragraph, children: [{type: text, value: Two}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{longtable}{p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.750\linewidth-2\tabcolsep}}
+      \hline
+      One & Two \\
+      \hline
+      \end{longtable}
+
+      \bigskip
+  - title: Multipage option with header rows (longtable with headers)
+    mdast:
+      type: root
+      children:
+        - type: table
+          multipage: true
+          children:
+            - type: tableRow # Header Row 1
+              children:
+                - type: tableCell
+                  header: true
+                  children: [{type: paragraph, children: [{type: text, value: Header A}]}]
+                - type: tableCell
+                  header: true
+                  children: [{type: paragraph, children: [{type: text, value: Header B}]}]
+            - type: tableRow # Data Row 1
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Data 1A}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Data 1B}]}]
+            - type: tableRow # Data Row 2
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Data 2A}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Data 2B}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{longtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \hline
+      Header A & Header B \\
+      \hline
+      \endfirsthead
+      \hline
+      \multicolumn{2}{c}{\tablename\ \thetable\ -- \textit{Continued from previous page}}\\
+      Header A & Header B \\
+      \hline
+      \endhead
+      Data 1A & Data 1B \\
+      Data 2A & Data 2B \\
+      \hline
+      \end{longtable}
+
+      \bigskip
+  - title: "Explicitly multipage: false, with width (should be tabular*)"
+    mdast:
+      type: root
+      children:
+        - type: table
+          multipage: false # Explicitly not multipage
+          width: "70%"
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: X}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: Y}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{0.700\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \toprule
+      X & Y \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: ":widths: numbers sum < 100%, no table :width:"
+    mdast:
+      type: root
+      children:
+        - type: table
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  width: 30 # Simulates from :widths: "30 30"
+                  children: [{type: paragraph, children: [{type: text, value: C1}]}]
+                - type: tableCell
+                  width: 30 # Simulates from :widths: "30 30"
+                  children: [{type: paragraph, children: [{type: text, value: C2}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: R2C1}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: R2C2}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{0.600\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \toprule
+      C1 & C2 \\
+      R2C1 & R2C2 \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: ":widths: numbers sum > 100%, no table :width:"
+    mdast:
+      type: root
+      children:
+        - type: table
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  width: 70 # Simulates from :widths: "70 70"
+                  children: [{type: paragraph, children: [{type: text, value: D1}]}]
+                - type: tableCell
+                  width: 70 # Simulates from :widths: "70 70"
+                  children: [{type: paragraph, children: [{type: text, value: D2}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \toprule
+      D1 & D2 \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: ":widths: explicit percentages sum < 100%, no table :width:"
+    mdast:
+      type: root
+      children:
+        - type: table
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  width: "30%" # Simulates from :widths: "30% 20%"
+                  children: [{type: paragraph, children: [{type: text, value: F1}]}]
+                - type: tableCell
+                  width: "20%" # Simulates from :widths: "30% 20%"
+                  children: [{type: paragraph, children: [{type: text, value: F2}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{0.500\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.600\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
+      \toprule
+      F1 & F2 \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+  - title: "Non-floating longtable with caption and label"
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: table
+          multipage: true
+          identifier: "fig:my-long-table" # For label
+          enumerated: true # To ensure \caption is used, not \caption*
+          children:
+            - type: caption
+              children:
+                - type: paragraph
+                  children: [{type: text, value: "This is a long table caption."}]
+            - type: table # The actual table data node
+              children:
+                - type: tableRow # Header row for longtable
+                  children:
+                    - type: tableCell
+                      header: true
+                      children: [{type: paragraph, children: [{type: text, value: "Header 1"}]}]
+                    - type: tableCell
+                      header: true
+                      children: [{type: paragraph, children: [{type: text, value: "Header 2"}]}]
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "Data 1A"}]}]
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "Data 1B"}]}]
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "Data 2A"}]}]
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "Data 2B"}]}]
+    latex: |-
+      \begin{longtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \caption{This is a long table caption.}\label{fig:my-long-table} \\
+      \hline
+      Header 1 & Header 2 \\
+      \hline
+      \endfirsthead
+      \hline
+      \multicolumn{2}{c}{\tablename\ \thetable\ -- \textit{Continued from previous page}}\\
+      Header 1 & Header 2 \\
+      \hline
+      \endhead
+      Data 1A & Data 1B \\
+      Data 2A & Data 2B \\
+      \hline
+      \end{longtable}
+
+  - title: "Floated table (container with multipage:false) with caption and label"
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: table
+          multipage: false # Explicitly false
+          identifier: "fig:my-floated-table"
+          enumerated: true
+          children:
+            - type: caption
+              children:
+                - type: paragraph
+                  children: [{type: text, value: "This is a floated table."}]
+            - type: table
+              children:
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "Content"}]}]
+    latex: |-
+      \begin{table}[!htbp]
+      \centering
+      \caption[]{This is a floated table.}\label{fig:my-floated-table}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \toprule
+      Content \\
+      \bottomrule
+      \end{tabular*}
+      \end{table}

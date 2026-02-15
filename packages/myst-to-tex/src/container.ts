@@ -89,12 +89,72 @@ export const containerHandler: Handler = (node, state) => {
     state.renderChildren(node);
     return;
   }
+
+  // Handle table containers with multipage: true separately
+  // These will not be floating environments.
+  if (node.kind === 'table' && (node as any).multipage === true) {
+    if (node.landscape) {
+      state.usePackages('pdflscape');
+      state.write('\\begin{landscape}');
+      state.ensureNewLine();
+    }
+
+    const tableContentNode = node.children?.find((child) => child.type === 'table');
+    const captionNode = node.children?.find((child) => child.type === 'caption');
+    const label = node.label ?? node.identifier;
+
+    // Set up state for renderNodeToLatex (table renderer) to handle longtable caption
+    state.data.isCapturingForLongTable = true;
+    state.data.captionNodeForLongTable = captionNode;
+    state.data.labelForLongTable = label;
+    state.data.isLongTableEnumerated = node.enumerated ?? !!label;
+
+    const lastContainer = state.data.isInContainer;
+    state.data.isInContainer = true;
+
+    if (tableContentNode) {
+      // Directly call the handler for the table node.
+      // 'node' (the container) is passed as the parent argument.
+      state.handlers.table(tableContentNode, state, node);
+    } else {
+      state.warn('Container with kind:table and multipage:true has no table child.');
+      // Fallback: render all children if no specific table node is found
+      // This might lead to unexpected behavior if caption is rendered by default captionHandler.
+      state.renderChildren(node);
+    }
+
+    // Clean up state
+    state.data.isCapturingForLongTable = undefined;
+    state.data.captionNodeForLongTable = undefined;
+    state.data.labelForLongTable = undefined;
+    state.data.isLongTableEnumerated = undefined;
+    state.data.isInContainer = lastContainer; // Restore isInContainer
+
+    if (node.landscape) {
+      state.ensureNewLine();
+      state.write('\\end{landscape}');
+    }
+    addIndexEntries(node, state);
+    state.closeBlock(node); // Handles potential \bigskip
+    return; // Exit early, skipping float environment
+  }
+
+  // Existing logic for floating figures and tables (non-multipage or multipage handled by figure float)
   const table = select('table', node) as Table | null;
   const containsTable = !!table;
+  // The `multipage` variable here refers to the container's property, which might be true
+  // if it's a long figure that happens to contain a table, distinct from a table
+  // directive explicitly setting :multipage: true (handled above).
+  const multipageContainer = (node as any).multipage || (node as any).multiPage;
+
   let tableInfo: ReturnType<typeof getColumnWidths> | undefined;
-  if (table && node.multipage) {
-    tableInfo = getColumnWidths(table);
-  }
+  // getColumnWidths was used here if multipageContainer was true for a longtable command.
+  // This is tricky because renderNodeToLatex for table also calls getColumnWidths.
+  // For now, let's remove passing columnSpec to \begin{longtable} from here,
+  // as renderNodeToLatex (for tables) will handle it if it decides to make a longtable.
+  // If it's a non-multipage container but contains a table that itself is :multipage: true,
+  // that's a more complex case. Assume container's multipage status dictates the float/non-float.
+
   let before: string | undefined;
   let after: string | undefined;
   if (node.landscape) {
@@ -102,33 +162,41 @@ export const containerHandler: Handler = (node, state) => {
     before = '\\begin{landscape}';
     after = '\\end{landscape}';
   }
-  const { enumerated, label, identifier, multipage } = node;
+
+  const { enumerated, label, identifier } = node;
   const localId = label ?? identifier ?? undefined;
-  // TODO for longtable to work with two columns we need to flip out to single column first
-  // and then back to multi column, if we were in multicolumn mode
-  // Q: we can know if we are in a two column mode from the template we are using, but how is this made available at this level?
-  const command = containsTable && multipage ? 'longtable' : nodeToCommand(node);
-  if (command === 'longtable') state.usePackages('longtable');
-  const commandOpts = containsTable && tableInfo ? tableInfo.columnSpec : undefined;
-  const bracketOpts = containsTable ? undefined : nodeToLaTeXOptions(node);
+
+  // Determine command (figure, table, figure*, table*)
+  // If multipageContainer is true AND it contains a table, this used to be 'longtable'.
+  // This path is now for floating environments. If it's a `multipageContainer` (e.g. long figure)
+  // it should still be a float (e.g. figure*).
+  // `renderNodeToLatex` for table will decide if the *table itself* becomes longtable.
+  const command = nodeToCommand(node); // nodeToCommand considers full-width for * suffix
+  // `nodeToCommand` returns 'table' or 'table*' if node.kind is 'table'.
+  // It returns 'figure' or 'figure*' otherwise. This is for the float environment.
+
+  const bracketOpts = nodeToLaTeXOptions(node); // LaTeX options like [!htbp]
+
   if (before) state.write(before);
-  const optsInCommand = commandOpts ? `{${commandOpts}}` : '';
-  const optsInBrackets = bracketOpts ? `[${bracketOpts}]` : '';
-  state.write(`\\begin{${command}}${optsInCommand}${optsInBrackets}\n`);
+  state.write(`\\begin{${command}}${bracketOpts ? `[${bracketOpts}]` : ''}\n`);
 
-  // TODO: Based on align attr
-  // may have to modify string returned by state.renderContent(n);
-  // https://tex.stackexchange.com/questions/91566/syntax-similar-to-centering-for-right-and-left
-
-  // centering does not work in a longtable environment
-  if (!multipage || !containsTable) state.write('\\centering');
+  // Centering: not for `table*` or `figure*` typically, but can be inside.
+  // Original logic: if (!multipage || !containsTable) state.write('\\centering');
+  // If command ends with *, it's a full-width float, centering might be different or implicit.
+  // For now, retain centering for non-starred floats.
+  if (!command.endsWith('*')) {
+    state.write('\\centering');
+  }
   state.ensureNewLine();
-  state.data.longFigure = multipage;
+
+  state.data.longFigure = multipageContainer; // Used by table renderer if table's own :multipage is not set
   const lastContainer = state.data.isInContainer;
   state.data.isInContainer = true;
   state.data.nextCaptionNumbered = enumerated ?? !!localId;
   state.data.nextCaptionId = localId;
-  state.renderChildren(node);
+
+  state.renderChildren(node); // Renders caption and then the content (image, table, etc.)
+
   state.trimEnd();
   state.data.longFigure = undefined;
   state.data.isInContainer = lastContainer;

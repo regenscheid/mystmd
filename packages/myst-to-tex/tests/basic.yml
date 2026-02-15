@@ -98,8 +98,7 @@ cases:
       \begin{figure}[!htbp]
       \centering
       \includegraphics[width=0.625\linewidth]{https://example.com}
-      \caption[]{Some \% \textit{markdown}}
-      \label{My-Fig}
+      \caption[]{Some \% \textit{markdown}}\label{My-Fig}
       \end{figure}
   - title: list-table
     mdast:
@@ -227,11 +226,10 @@ cases:
                             - type: text
                               value: h
     latex: |-
-      \begin{table}
+      \begin{table}[!htbp]
       \centering
-      \caption[]{My table!}
-      \label{ABC}
-      \begin{tabular}{p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}}
+      \caption[]{My table!}\label{ABC}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}}
       \toprule
       \textbf{Column 1} & \textbf{Column 2} & \textbf{Another\newline
       column}
@@ -248,7 +246,7 @@ cases:
       a & b & c & d \\
       e & f & g & h \\
       \bottomrule
-      \end{tabular}
+      \end{tabular*}
       \end{table}
   - title: no container around table
     mdast:

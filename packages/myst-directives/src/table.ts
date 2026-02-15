@@ -30,6 +30,18 @@ export const tableDirective: DirectiveSpec = {
       type: String,
       // choice(['left', 'center', 'right'])
     },
+    width: {
+      type: String,
+      doc: "Overall width of the table (e.g., '80%', '10cm', or a LaTeX dimension like '100pt')",
+    },
+    multipage: {
+      type: Boolean,
+      doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
+    },
+    widths: {
+      type: String,
+      doc: "A space-separated list of column widths. Values can be numbers (interpreted as percentages, e.g., '30 40 30') or explicit percentages (e.g., '30% 40% 30%'). These are applied to the columns of the table.",
+    },
   },
   body: {
     type: 'myst',
@@ -50,6 +62,43 @@ export const tableDirective: DirectiveSpec = {
       children,
     };
     addCommonDirectiveOptions(data, container);
+    if (data.options?.width) {
+      (container as any).width = data.options.width as string;
+    }
+    if (data.options?.multipage) {
+      (container as any).multipage = data.options.multipage as boolean;
+    }
+
+    // Process :widths: for tableDirective
+    if (data.options?.widths && typeof data.options.widths === 'string') {
+      const widthStrings = (data.options.widths as string).split(' ').filter((w) => w.trim() !== '');
+      const parsedCellWidths = widthStrings
+        .map((ws) => {
+          if (ws.endsWith('%')) {
+            return ws; // Keep "30%" as string
+          }
+          const num = parseFloat(ws);
+          return isNaN(num) ? null : num; // Convert "30" to number 30
+        })
+        .filter((w) => w !== null) as (string | number)[];
+
+      if (parsedCellWidths.length > 0) {
+        // Apply widths to the table node found in the children list (excluding caption)
+        const tableNode = children.find((node) => node.type === 'table') as any;
+
+        if (tableNode && tableNode.children && Array.isArray(tableNode.children)) {
+          tableNode.children.forEach((row: any) => { // row is TableRow
+            if (row.children && Array.isArray(row.children)) {
+              row.children.forEach((cell: any, cellIndex: number) => { // cell is TableCell
+                if (cellIndex < parsedCellWidths.length) {
+                  cell.width = parsedCellWidths[cellIndex];
+                }
+              });
+            }
+          });
+        }
+      }
+    }
     return [container];
   },
 };
@@ -78,6 +127,10 @@ export const listTableDirective: DirectiveSpec = {
     //   type: String,
     //   // TODO use correct widths option validator
     // },
+    width: {
+      type: String,
+      doc: "Overall width of the table (e.g., '80%', '10cm', or a LaTeX dimension like '100pt')",
+    },
     class: {
       type: String,
       // class_option: list of strings?
@@ -88,6 +141,14 @@ export const listTableDirective: DirectiveSpec = {
     align: {
       type: String,
       // choice(['left', 'center', 'right'])
+    },
+    multipage: {
+      type: Boolean,
+      doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
+    },
+    widths: {
+      type: String,
+      doc: "A space-separated list of column widths. Values can be numbers (interpreted as percentages, e.g., '30 40 30') or explicit percentages (e.g., '30% 40% 30%'). These are applied to the columns of the table.",
     },
   },
   body: {
@@ -134,12 +195,14 @@ export const listTableDirective: DirectiveSpec = {
     const table = {
       type: 'table',
       align: data.options?.align,
+      width: data.options?.width as string | undefined,
+      multipage: data.options?.multipage as boolean | undefined,
       children: topListChildren.map((topListItem) => {
         const nestedListChildren = topListItem.children?.[0]?.children || [];
         const row = {
           type: 'tableRow',
           children: nestedListChildren.map((nestedListItem) => {
-            const cell = {
+            const cell: GenericNode = { // Ensure cell is typed to allow adding width
               type: 'tableCell',
               header: headerCount > 0 ? true : undefined,
               children: nestedListItem.children,
@@ -151,6 +214,32 @@ export const listTableDirective: DirectiveSpec = {
         return row;
       }),
     };
+
+    if (data.options?.widths && typeof data.options.widths === 'string') {
+      const widthStrings = (data.options.widths as string).split(' ').filter((w) => w.trim() !== '');
+      const parsedWidths = widthStrings
+        .map((ws) => {
+          if (ws.endsWith('%')) {
+            return ws; // e.g., "30%"
+          }
+          const num = parseFloat(ws);
+          return isNaN(num) ? null : num; // e.g., 30 or null
+        })
+        .filter((w) => w !== null) as (string | number)[];
+
+      if (parsedWidths.length > 0) {
+        table.children.forEach((row: any) => {
+          if (row.children && Array.isArray(row.children)) {
+            row.children.forEach((cell: any, cellIndex: number) => {
+              if (cellIndex < parsedWidths.length) {
+                cell.width = parsedWidths[cellIndex];
+              }
+            });
+          }
+        });
+      }
+    }
+
     children.push(table);
     const container = {
       type: 'container',
@@ -248,6 +337,18 @@ export const csvTableDirective: DirectiveSpec = {
       type: String,
       doc: 'A character used to escape the delimiter or quote characters from the CSV parser. Must be a single character, defaults to `"` (a double quote) default is a double quote\\\nFor example, `First cell, "These quotes"", for example, are escaped", Next cell`',
     },
+    width: {
+      type: String,
+      doc: "Overall width of the table (e.g., '80%', '10cm', or a LaTeX dimension like '100pt')",
+    },
+    multipage: {
+      type: Boolean,
+      doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
+    },
+    widths: {
+      type: String,
+      doc: "A space-separated list of column widths. Values can be numbers (interpreted as percentages, e.g., '30 40 30') or explicit percentages (e.g., '30% 40% 30%'). These are applied to the columns of the table.",
+    },
   },
   body: {
     type: String,
@@ -316,8 +417,35 @@ export const csvTableDirective: DirectiveSpec = {
     const table = {
       type: 'table',
       align: data.options?.align,
+      width: data.options?.width as string | undefined,
+      multipage: data.options?.multipage as boolean | undefined,
       children: rows,
     };
+
+    if (data.options?.widths && typeof data.options.widths === 'string') {
+      const widthStrings = (data.options.widths as string).split(' ').filter((w) => w.trim() !== '');
+      const parsedWidths = widthStrings
+        .map((ws) => {
+          if (ws.endsWith('%')) {
+            return ws; // e.g., "30%"
+          }
+          const num = parseFloat(ws);
+          return isNaN(num) ? null : num; // e.g., 30 or null
+        })
+        .filter((w) => w !== null) as (string | number)[];
+
+      if (parsedWidths.length > 0) {
+        table.children.forEach((row: any) => {
+          if (row.children && Array.isArray(row.children)) {
+            row.children.forEach((cell: any, cellIndex: number) => {
+              if (cellIndex < parsedWidths.length) {
+                cell.width = parsedWidths[cellIndex];
+              }
+            });
+          }
+        });
+      }
+    }
 
     const container = {
       type: 'container',

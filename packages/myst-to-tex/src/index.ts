@@ -585,7 +585,8 @@ class TexSerializer implements ITexSerializer {
     this.trimEnd();
     this.file.result += '}';
     if (opts?.after) {
-      this.ensureNewLine(true);
+      // Removing ensureNewLine(true) to keep 'after' content (like \label) on the same line.
+      // Rely on 'after' content to include necessary spacing if any.
       this.write(opts.after);
     }
   }
