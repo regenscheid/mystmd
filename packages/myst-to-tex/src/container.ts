@@ -99,8 +99,8 @@ export const containerHandler: Handler = (node, state) => {
       state.ensureNewLine();
     }
 
-    const tableContentNode = node.children?.find((child) => child.type === 'table');
-    const captionNode = node.children?.find((child) => child.type === 'caption');
+    const tableContentNode = node.children?.find((child: GenericNode) => child.type === 'table');
+    const captionNode = node.children?.find((child: GenericNode) => child.type === 'caption');
     const label = node.label ?? node.identifier;
 
     // Set up state for renderNodeToLatex (table renderer) to handle longtable caption

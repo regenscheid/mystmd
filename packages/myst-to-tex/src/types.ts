@@ -1,4 +1,4 @@
-import type { References } from 'myst-common';
+import type { GenericNode, References } from 'myst-common';
 import type { PageFrontmatter, MystToTexSettings } from 'myst-frontmatter';
 import type { FootnoteDefinition } from 'myst-spec-ext';
 import type { VFile } from 'vfile';
@@ -49,6 +49,10 @@ export type StateData = {
   nextCaptionNumbered?: boolean;
   nextHeadingIsFrameTitle?: boolean;
   nextCaptionId?: string;
+  isCapturingForLongTable?: boolean;
+  captionNodeForLongTable?: GenericNode;
+  labelForLongTable?: string;
+  isLongTableEnumerated?: boolean;
   hasProofs?: boolean;
   hasIndex?: boolean;
   mathPlugins: SimplifiedMathPlugins;
@@ -59,11 +63,13 @@ export interface ITexSerializer<D extends Record<string, any> = StateData> {
   file: VFile;
   data: D;
   options: Options;
+  handlers: Record<string, Handler>;
   references: References;
   footnotes: Record<string, FootnoteDefinition>;
   glossary: Record<string, [string, string]>;
   abbreviations: Record<string, [string, string]>;
   get printGlossary(): boolean;
+  warn: (message: string, node?: any) => void;
   usePackages: (...packageNames: string[]) => void;
   write: (value: string) => void;
   text: (value: string, mathMode?: boolean) => void;

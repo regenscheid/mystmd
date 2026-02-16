@@ -532,6 +532,14 @@ class TexSerializer implements ITexSerializer {
     });
   }
 
+  warn(message: string, node?: any) {
+    fileWarn(this.file, message, {
+      node,
+      source: 'myst-to-tex',
+      ruleId: RuleId.texRenders,
+    });
+  }
+
   write(value: string) {
     this.file.result += value;
   }

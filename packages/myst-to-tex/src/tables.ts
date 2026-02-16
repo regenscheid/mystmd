@@ -1,3 +1,4 @@
+import type { GenericNode } from 'myst-common';
 import type { Table, TableRow, TableCell as SpecTableCell } from 'myst-spec';
 import type { ITexSerializer } from './types.js';
 import { addIndexEntries } from './utils.js';
