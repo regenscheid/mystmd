@@ -67,8 +67,11 @@ cases:
                           value: Principal Component Analysis
     latex: |-
       A simple \gls{term-t1} process
+
+      \renewcommand*{\glossarysection}[2][]{}
+      \printglossary[type=main]
     printGlossaries: true
-    expectGlossary: true
+    expectGlossary: false
   - title: one gls-ref in paragraph (glossary off)
     mdast:
       type: root
@@ -106,6 +109,10 @@ cases:
                           value: Principal Component Analysis
     latex: |-
       A simple PCA process
+
+      \begin{description}
+      \item[PCA] Principal Component Analysis
+      \end{description}
     printGlossaries: false
     expectGlossary: false
   - title: two gls-refs in paragraph (glossary on)
@@ -164,8 +171,11 @@ cases:
                           value: Multiple Linear Regression
     latex: |-
       A simple \gls{term-t1} process in the context of \gls{term-t2}
+
+      \renewcommand*{\glossarysection}[2][]{}
+      \printglossary[type=main]
     printGlossaries: true
-    expectGlossary: true
+    expectGlossary: false
   - title: two gls-refs in paragraph (glossary off)
     mdast:
       type: root
@@ -222,6 +232,11 @@ cases:
                           value: Multiple Linear Regression
     latex: |-
       A simple PCA process in the context of MLR
+
+      \begin{description}
+      \item[PCA] Principal Component Analysis
+      \item[MLR] Multiple Linear Regression
+      \end{description}
     printGlossaries: false
     expectGlossary: false
   - title: with unused glossary defs
@@ -271,8 +286,11 @@ cases:
                           value: Multiple Linear Regression
     latex: |-
       A simple \gls{term-t1} process
+
+      \renewcommand*{\glossarysection}[2][]{}
+      \printglossary[type=main]
     printGlossaries: true
-    expectGlossary: true
+    expectGlossary: false
   - title: with missing glossary def
     notes: |-
       The parser will never generate this mdast in case
@@ -314,8 +332,11 @@ cases:
                           value: Multiple Linear Regression
     latex: |-
       A simple PCA process
+
+      \renewcommand*{\glossarysection}[2][]{}
+      \printglossary[type=main]
     printGlossaries: true
-    expectGlossary: true
+    expectGlossary: false
   - title: with missing glossary def and unresolved ref
     notes: |-
       The parser will never generate this mdast in case
@@ -353,8 +374,11 @@ cases:
                           value: Multiple Linear Regression
     latex: |-
       A simple PCA process
+
+      \renewcommand*{\glossarysection}[2][]{}
+      \printglossary[type=main]
     printGlossaries: true
-    expectGlossary: true
+    expectGlossary: false
   - title: with missing glossary def and empty glossary
     notes: |-
       The parser will never generate this mdast in case
@@ -463,7 +487,7 @@ cases:
     latex: |-
       This is a \acrshort{rv} with a distribution
     printGlossaries: true
-    expectGlossary: true
+    expectGlossary: false
   - title: with abbreviations (glossary off)
     mdast:
       type: root
@@ -529,8 +553,11 @@ cases:
                           value: Independent and Identically Distributed
     latex: |-
       These are \gls{term-t1} \acrshort{rv}s we consider
+
+      \renewcommand*{\glossarysection}[2][]{}
+      \printglossary[type=main]
     printGlossaries: true
-    expectGlossary: true
+    expectGlossary: false
   - title: with one gls-ref and one abbreviation next to each other
     mdast:
       type: root
@@ -575,8 +602,11 @@ cases:
                           value: Independent and Identically Distributed
     latex: |-
       These \acrshort{rv}s are \gls{term-t1} by hypothesis
+
+      \renewcommand*{\glossarysection}[2][]{}
+      \printglossary[type=main]
     printGlossaries: true
-    expectGlossary: true
+    expectGlossary: false
   - title: with gls-refs and abbreviations
     mdast:
       type: root
@@ -668,5 +698,8 @@ cases:
                           value: Time Continuous Markov Chains
     latex: |-
       The concept of \gls{term-t1} \acrshort{rv}s is key to understanding \gls{term-t2}, and \gls{term-t3} in the context of \acrshort{qt}
+
+      \renewcommand*{\glossarysection}[2][]{}
+      \printglossary[type=main]
     printGlossaries: true
-    expectGlossary: true
+    expectGlossary: false

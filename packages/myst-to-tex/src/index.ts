@@ -335,9 +335,16 @@ const handlers: Record<string, Handler> = {
     state.write(ref);
     state.write('}');
   },
-  glossary() {
-    // Glossary definitions are handled at once when constructing the serializer
-    // Nothing to do here
+  glossary(node, state) {
+    if (!state.printGlossary) {
+      state.renderChildren(node, false);
+      return;
+    }
+    state.usePackages('glossaries');
+    state.write('\\renewcommand*{\\glossarysection}[2][]{}');
+    state.ensureNewLine();
+    state.write('\\printglossary[type=main]');
+    state.closeBlock(node);
   },
   abbreviationList(node, state) {
     if (!state.printGlossary) {

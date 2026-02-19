@@ -30,13 +30,9 @@ class TexGlossaryAndAcronymSerializer {
   }
 
   private renderGlossary(): string {
-    const block = writeTexLabelledComment(
-      'acronyms & glossary',
-      ['\\printglossaries'], // Will print both glossary and abbreviations
-      TexGlossaryAndAcronymSerializer.COMMENT_LENGTH,
-    );
-    const percents = ''.padEnd(TexGlossaryAndAcronymSerializer.COMMENT_LENGTH, '%');
-    return `${percents}\n${block}${percents}\n`;
+    // Glossary and acronym lists are now printed at their node locations
+    // via the glossary and abbreviationList handlers, so no suffix needed.
+    return '';
   }
 
   private renderCommonImports(withAcronym?: boolean): string {
