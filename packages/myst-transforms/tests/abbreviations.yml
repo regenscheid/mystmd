@@ -129,3 +129,322 @@ cases:
               value: MyST
         - type: text
           value: '?'
+
+  - title: Basic directive abbreviation replacement
+    before:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: true
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: SAML
+                - type: definitionDescription
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Security Assertion Markup Language
+        - type: paragraph
+          children:
+            - type: text
+              value: We use SAML for authentication
+    after:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: true
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: SAML
+                - type: definitionDescription
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Security Assertion Markup Language
+        - type: paragraph
+          children:
+            - type: text
+              value: 'We use '
+            - type: abbreviation
+              title: Security Assertion Markup Language
+              children:
+                - type: text
+                  value: SAML
+            - type: text
+              value: ' for authentication'
+
+  - title: Inherit true merges with frontmatter
+    opts:
+      abbreviations:
+        HTML: HyperText Markup Language
+    before:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: true
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: CSS
+                - type: definitionDescription
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Cascading Style Sheets
+        - type: paragraph
+          children:
+            - type: text
+              value: Use HTML and CSS for styling
+    after:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: true
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: CSS
+                - type: definitionDescription
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Cascading Style Sheets
+        - type: paragraph
+          children:
+            - type: text
+              value: 'Use '
+            - type: abbreviation
+              title: HyperText Markup Language
+              children:
+                - type: text
+                  value: HTML
+            - type: text
+              value: ' and '
+            - type: abbreviation
+              title: Cascading Style Sheets
+              children:
+                - type: text
+                  value: CSS
+            - type: text
+              value: ' for styling'
+
+  - title: Inherit false ignores frontmatter
+    opts:
+      abbreviations:
+        HTML: HyperText Markup Language
+    before:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: false
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: CSS
+                - type: definitionDescription
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Cascading Style Sheets
+        - type: paragraph
+          children:
+            - type: text
+              value: Use HTML and CSS for styling
+    after:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: false
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: CSS
+                - type: definitionDescription
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Cascading Style Sheets
+        - type: paragraph
+          children:
+            - type: text
+              value: 'Use HTML and '
+            - type: abbreviation
+              title: Cascading Style Sheets
+              children:
+                - type: text
+                  value: CSS
+            - type: text
+              value: ' for styling'
+
+  - title: Directive abbreviation overrides frontmatter
+    opts:
+      abbreviations:
+        API: Application Protocol Interface
+    before:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: true
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: API
+                - type: definitionDescription
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Application Programming Interface
+        - type: paragraph
+          children:
+            - type: text
+              value: The API is documented
+    after:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: true
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: API
+                - type: definitionDescription
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Application Programming Interface
+        - type: paragraph
+          children:
+            - type: text
+              value: 'The '
+            - type: abbreviation
+              title: Application Programming Interface
+              children:
+                - type: text
+                  value: API
+            - type: text
+              value: ' is documented'
+
+  - title: Non-definitionList child in abbreviationList does not crash
+    before:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: true
+          children:
+            - type: paragraph
+              children:
+                - type: text
+                  value: Not a definition list
+        - type: paragraph
+          children:
+            - type: text
+              value: Some text
+    after:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: true
+          children:
+            - type: paragraph
+              children:
+                - type: text
+                  value: Not a definition list
+        - type: paragraph
+          children:
+            - type: text
+              value: Some text
+
+  - title: abbreviationList node survives the transform
+    opts:
+      abbreviations:
+        MyST: Markedly Structured Text
+    before:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: true
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: IdP
+                - type: definitionDescription
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Identity Provider
+        - type: paragraph
+          children:
+            - type: text
+              value: The IdP and MyST
+    after:
+      type: root
+      children:
+        - type: abbreviationList
+          inherit: true
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: IdP
+                - type: definitionDescription
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Identity Provider
+        - type: paragraph
+          children:
+            - type: text
+              value: 'The '
+            - type: abbreviation
+              title: Identity Provider
+              children:
+                - type: text
+                  value: IdP
+            - type: text
+              value: ' and '
+            - type: abbreviation
+              title: Markedly Structured Text
+              children:
+                - type: text
+                  value: MyST

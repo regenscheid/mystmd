@@ -263,6 +263,7 @@ type Handlers = {
   span: Handler<GenericNode>;
   break: Handler<Break>;
   abbreviation: Handler<Abbreviation>;
+  abbreviationList: Handler<GenericNode>;
   link: Handler<Link>;
   admonition: Handler<Admonition>;
   admonitionTitle: Handler<AdmonitionTitle>;
@@ -315,6 +316,9 @@ const handlers: Handlers = {
   },
   definitionList(node, state) {
     state.renderInline(node, 'def-list');
+  },
+  abbreviationList(node, state) {
+    state.renderChildren(node);
   },
   definitionItem(node, state) {
     state.renderInline(node, 'def-item');

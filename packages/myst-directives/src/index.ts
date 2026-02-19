@@ -9,7 +9,7 @@ import { imageDirective } from './image.js';
 import { includeDirective } from './include.js';
 import { indexDirective, genIndexDirective } from './indices.js';
 import { csvTableDirective, tableDirective, listTableDirective } from './table.js';
-import { asideDirective } from './aside.js';
+import { asideDirective } from './aside.js';export { abbreviationsDirective } from './abbreviations.js';import { abbreviationsDirective } from './abbreviations.js';
 import { glossaryDirective } from './glossary.js';
 import { mathDirective } from './math.js';
 import { mdastDirective } from './mdast.js';
@@ -38,6 +38,7 @@ export const defaultDirectives = [
   tableDirective,
   listTableDirective,
   asideDirective,
+  abbreviationsDirective,
   glossaryDirective,
   mathDirective,
   mdastDirective,

@@ -145,6 +145,9 @@ const handlers: Record<string, Handler> = {
     state.renderChildren(node);
     state.write(']');
   },
+  abbreviationList(node, state) {
+    state.renderChildren(node);
+  },
   definitionList(node, state) {
     let dedent = false;
     if (!state.data.definitionIndent) {

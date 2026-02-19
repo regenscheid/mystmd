@@ -70,6 +70,8 @@ const inlineMath: Handler = (h, node) => {
   ]);
 };
 
+const abbreviationList: Handler = (h, node) =>
+  h(node, 'div', { class: 'abbreviation-list' }, all(h, node));
 const definitionList: Handler = (h, node) => h(node, 'dl', all(h, node));
 const definitionTerm: Handler = (h, node) => h(node, 'dt', all(h, node));
 const definitionDescription: Handler = (h, node) => h(node, 'dd', all(h, node));
@@ -180,6 +182,7 @@ export const mystToHast: Plugin<[Options?], string, GenericParent> =
         superscript,
         math,
         inlineMath,
+        abbreviationList,
         definitionList,
         definitionTerm,
         definitionDescription,

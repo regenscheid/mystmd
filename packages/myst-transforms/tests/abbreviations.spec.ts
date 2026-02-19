@@ -4,6 +4,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { abbreviationTransform } from '../src';
 import type { Root } from 'myst-spec';
+import { VFile } from 'vfile';
 
 type TestFile = {
   cases: TestCase[];
@@ -24,7 +25,8 @@ describe('abbreviate', () => {
   test.each(cases.map((c): [string, TestCase] => [c.title, c]))(
     '%s',
     (_, { before, after, opts }) => {
-      abbreviationTransform(before, opts);
+      const vfile = new VFile();
+      abbreviationTransform(before, opts, vfile);
       expect(yaml.dump(before)).toEqual(yaml.dump(after));
     },
   );

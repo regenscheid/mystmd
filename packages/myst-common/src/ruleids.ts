@@ -79,6 +79,7 @@ export enum RuleId {
   includeContentLoads = 'include-content-loads',
   gatedNodesJoin = 'gated-nodes-join',
   glossaryUsesDefinitionList = 'glossary-uses-definition-list',
+  abbreviationListUsesDefinitionList = 'abbreviation-list-uses-definition-list',
   blockMetadataLoads = 'block-metadata-loads',
   indexEntriesResolve = 'index-entries-resolve',
   // Citation rules
@@ -199,6 +200,7 @@ export const RULE_ID_DESCRIPTIONS: Record<RuleId, string> = {
     'Include directive loads target file successfully without circular dependencies',
   [RuleId.gatedNodesJoin]: 'Conditional content nodes merge correctly',
   [RuleId.glossaryUsesDefinitionList]: 'Glossary directive contains a definition list',
+  [RuleId.abbreviationListUsesDefinitionList]: 'Abbreviations directive contains a definition list',
   [RuleId.blockMetadataLoads]: 'Block-level metadata loads and parses successfully',
   [RuleId.indexEntriesResolve]: 'Index entries resolve successfully',
   // Citation rules

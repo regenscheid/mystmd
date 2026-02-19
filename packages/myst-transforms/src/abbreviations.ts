@@ -1,11 +1,12 @@
 import type { Plugin } from 'unified';
 import type { GenericParent } from 'myst-common';
-import { toText } from 'myst-common';
+import { toText, fileError, RuleId } from 'myst-common';
 import { selectAll } from 'unist-util-select';
 import type { Abbreviation, Text } from 'myst-spec';
 import { u } from 'unist-builder';
 import type { FindAndReplaceSchema, RegExpMatchObject } from 'mdast-util-find-and-replace';
 import { findAndReplace } from 'mdast-util-find-and-replace';
+import type { VFile } from 'vfile';
 
 type Options = {
   /** An object of abbreviations { "TLA": "Three Letter Acronym" } */
@@ -19,7 +20,7 @@ type Options = {
 };
 
 // We will not replace abbreviation text inside of these nodes
-const doNotModifyParents = new Set(['link', 'crossReference', 'cite', 'code', 'abbreviation']);
+const doNotModifyParents = new Set(['link', 'crossReference', 'cite', 'code', 'abbreviation', 'abbreviationList']);
 
 function replaceText(mdast: GenericParent, opts: Options) {
   if (!opts?.abbreviations || Object.keys(opts.abbreviations).length === 0) return;
@@ -48,23 +49,76 @@ function replaceText(mdast: GenericParent, opts: Options) {
   });
 }
 
-export function abbreviationTransform(mdast: GenericParent, opts?: Options) {
-  if (!opts?.abbreviations || Object.keys(opts.abbreviations).length === 0) return;
+export function abbreviationTransform(mdast: GenericParent, opts?: Options, vfile?: VFile) {
+  // Extract abbreviations from abbreviationList directive nodes
+  const directiveAbbreviations: Record<string, string> = {};
+  let hasInheritFalse = false;
+  const abbreviationLists = selectAll('abbreviationList', mdast) as GenericParent[];
+  abbreviationLists.forEach((abbrList) => {
+    if (abbrList.inherit === false) {
+      hasInheritFalse = true;
+    }
+    abbrList.children?.forEach((list) => {
+      if (list.type !== 'definitionList') {
+        if (vfile) {
+          fileError(
+            vfile,
+            'Unexpected node as a child of an abbreviations directive, expected only `definitionList` children',
+            {
+              node: list,
+              ruleId: RuleId.abbreviationListUsesDefinitionList,
+            },
+          );
+        }
+        return;
+      }
+      const children = (list as GenericParent).children ?? [];
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i];
+        if (child.type === 'definitionTerm') {
+          const shortForm = toText(child);
+          // Look for the next definitionDescription
+          const next = children[i + 1];
+          if (next && next.type === 'definitionDescription') {
+            const longForm = toText(next);
+            directiveAbbreviations[shortForm] = longForm;
+          }
+        }
+      }
+    });
+  });
+
+  // Merge abbreviations: directive takes priority over frontmatter
+  let abbreviations: Record<string, string | null>;
+  if (hasInheritFalse) {
+    // If any abbreviationList has inherit: false, use only directive abbreviations
+    abbreviations = { ...directiveAbbreviations };
+  } else {
+    // Default: merge frontmatter abbreviations with directive abbreviations (directive wins)
+    abbreviations = { ...(opts?.abbreviations ?? {}), ...directiveAbbreviations };
+  }
+
+  if (Object.keys(abbreviations).length === 0 && (!opts?.abbreviations || Object.keys(opts.abbreviations).length === 0)) return;
+
+  const mergedOpts: Options = {
+    ...opts,
+    abbreviations,
+  };
 
   // Inline abbreviations have lower priority to passed-in abbreviations
   // So, we replace conflicting titles with those that have been passed-in
-  const abbreviations = selectAll('abbreviation', mdast) as Abbreviation[];
-  abbreviations.forEach((node) => {
+  const inlineAbbreviations = selectAll('abbreviation', mdast) as Abbreviation[];
+  inlineAbbreviations.forEach((node) => {
     if (node.title) return;
     const abbr = toText(node);
-    const title = opts.abbreviations?.[abbr];
+    const title = mergedOpts.abbreviations?.[abbr];
     if (title) node.title = title;
   });
 
   // Replace instances of abbreviated constructs with their titles
-  replaceText(mdast, opts);
+  replaceText(mdast, mergedOpts);
 
-  if (opts.firstTimeLong) {
+  if (mergedOpts.firstTimeLong) {
     const new_abbreviations = selectAll('abbreviation', mdast) as Abbreviation[];
     const explained = new Set();
     new_abbreviations.forEach((node) => {
@@ -77,6 +131,6 @@ export function abbreviationTransform(mdast: GenericParent, opts?: Options) {
 }
 
 export const abbreviationPlugin: Plugin<[Options], GenericParent, GenericParent> =
-  (opts) => (tree) => {
-    abbreviationTransform(tree, opts);
+  (opts) => (tree, vfile) => {
+    abbreviationTransform(tree, opts, vfile);
   };

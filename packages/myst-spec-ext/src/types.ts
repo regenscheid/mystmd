@@ -48,6 +48,10 @@ export type DefinitionList = Parent & {
   type: 'definitionList';
   children: (DefinitionTerm | DefinitionDescription)[];
 };
+export type AbbreviationList = Parent & {
+  type: 'abbreviationList';
+  inherit?: boolean;
+};
 export type CaptionNumber = Parent & {
   type: 'captionNumber';
   kind: string;

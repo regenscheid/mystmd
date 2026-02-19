@@ -389,6 +389,7 @@ function aside(node: any, _: Parent, state: NestedState, info: Info): string {
 }
 
 export const directiveHandlers: Record<string, Handle> = {
+  abbreviationList: writeFlowDirective('abbreviations'),
   code,
   image,
   container,

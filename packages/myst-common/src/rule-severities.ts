@@ -40,7 +40,7 @@ export const RULE_DEFAULT_SEVERITY: Record<RuleId, 'error' | 'warn'> = {
   [RuleId.pdfBuildCommandsAvailable]: 'error', // fileError in packages/myst-cli/src/build/pdf/create.ts
   [RuleId.pdfBuildsWithoutErrors]: 'error', // fileError in packages/myst-cli/src/build/pdf/create.ts
   [RuleId.pdfBuilds]: 'error', // Uses both error (3×) and warn (2×); fileError, fileWarn, errorLogFn, warningLogFn in packages/mys...
-  [RuleId.texRenders]: 'error', // Uses both error (9×) and warn (3×); addWarningForFile, fileError, fileWarn in packages/myst-cli/s...
+  [RuleId.texRenders]: 'error', // Uses both error (9×) and warn (4×); addWarningForFile, fileError, fileWarn in packages/myst-cli/s...
   [RuleId.exportExtensionCorrect]: 'error', // Uses both error (1×) and warn (2×); fileError, fileWarn in packages/myst-cli/src/build/utils/coll...
   [RuleId.exportArticleExists]: 'error', // fileError in packages/myst-cli/src/build/utils/collectExportOptions.ts
   // Parse rules
@@ -100,6 +100,7 @@ export const RULE_DEFAULT_SEVERITY: Record<RuleId, 'error' | 'warn'> = {
   [RuleId.includeContentLoads]: 'error', // fileError in packages/myst-cli/src/transforms/include.ts, packages/myst-transforms/src/include.ts
   [RuleId.gatedNodesJoin]: 'error', // Uses both error (1×) and warn (1×); fileError, fileWarn in packages/myst-transforms/src/joinGates.ts
   [RuleId.glossaryUsesDefinitionList]: 'error', // fileError in packages/myst-transforms/src/glossary.ts
+  [RuleId.abbreviationListUsesDefinitionList]: 'error', // fileError in packages/myst-transforms/src/abbreviations.ts
   [RuleId.blockMetadataLoads]: 'error', // addWarningForFile, fileError in packages/myst-cli/src/session/session.spec.ts, packages/myst-tran...
   [RuleId.indexEntriesResolve]: 'warn', // fileWarn in packages/myst-transforms/src/indices.ts
   // Citation rules

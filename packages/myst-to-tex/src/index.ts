@@ -339,6 +339,9 @@ const handlers: Record<string, Handler> = {
     // Glossary definitions are handled at once when constructing the serializer
     // Nothing to do here
   },
+  abbreviationList(node, state) {
+    state.renderChildren(node, false);
+  },
   link(node, state) {
     state.usePackages('url', 'hyperref');
     const href = node.url;

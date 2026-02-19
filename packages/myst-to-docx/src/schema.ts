@@ -327,6 +327,9 @@ const definitionStyle: IParagraphOptions = {
   },
   indent: { left: convertInchesToTwip(0.2), right: convertInchesToTwip(0.2) },
 };
+const abbreviationList: Handler<any> = (state, node) => {
+  state.renderChildren(node);
+};
 const definitionList: Handler<DefinitionList> = (state, node) => {
   state.renderChildren(node, definitionStyle);
   state.closeBlock();
@@ -569,6 +572,7 @@ export const defaultHandlers = {
   mystRole,
   admonition,
   admonitionTitle,
+  abbreviationList,
   definitionList,
   definitionTerm,
   definitionDescription,
