@@ -11,6 +11,53 @@ import { parse } from 'csv-parse/browser/esm/sync';
 import { select } from 'unist-util-select';
 import { addCommonDirectiveOptions, commonDirectiveOptions } from './utils.js';
 
+/**
+ * Strip surrounding double quotes from a string value.
+ * Directive option values written as `:option: "value"` have the quotes
+ * passed through literally by the colon-option parser.
+ */
+function stripQuotes(value: string): string {
+  if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
+    return value.slice(1, -1);
+  }
+  return value;
+}
+
+/**
+ * Parse a space-separated `:widths:` string into an array of numeric or
+ * percentage column widths. Numbers are kept as numbers (interpreted as
+ * percentages by downstream consumers); values ending with "%" are kept
+ * as strings.
+ */
+function parseWidths(raw: string): (string | number)[] {
+  const cleaned = stripQuotes(raw);
+  return cleaned
+    .split(/\s+/)
+    .filter((w) => w !== '')
+    .map((ws) => {
+      if (ws.endsWith('%')) return ws;
+      const num = parseFloat(ws);
+      return isNaN(num) ? null : num;
+    })
+    .filter((w): w is string | number => w !== null);
+}
+
+/**
+ * Apply an array of parsed column widths to every row of a table node.
+ */
+function applyWidthsToTable(tableNode: GenericNode, widths: (string | number)[]) {
+  if (!tableNode?.children || !Array.isArray(tableNode.children)) return;
+  tableNode.children.forEach((row: GenericNode) => {
+    if (row.children && Array.isArray(row.children)) {
+      row.children.forEach((cell: GenericNode, cellIndex: number) => {
+        if (cellIndex < widths.length) {
+          cell.width = widths[cellIndex];
+        }
+      });
+    }
+  });
+}
+
 export const tableDirective: DirectiveSpec = {
   name: 'table',
   arg: {
@@ -63,7 +110,7 @@ export const tableDirective: DirectiveSpec = {
     };
     addCommonDirectiveOptions(data, container);
     if (data.options?.width) {
-      (container as any).width = data.options.width as string;
+      (container as any).width = stripQuotes(data.options.width as string);
     }
     if (data.options?.multipage) {
       (container as any).multipage = data.options.multipage as boolean;
@@ -71,31 +118,11 @@ export const tableDirective: DirectiveSpec = {
 
     // Process :widths: for tableDirective
     if (data.options?.widths && typeof data.options.widths === 'string') {
-      const widthStrings = (data.options.widths as string).split(' ').filter((w) => w.trim() !== '');
-      const parsedCellWidths = widthStrings
-        .map((ws) => {
-          if (ws.endsWith('%')) {
-            return ws; // Keep "30%" as string
-          }
-          const num = parseFloat(ws);
-          return isNaN(num) ? null : num; // Convert "30" to number 30
-        })
-        .filter((w) => w !== null) as (string | number)[];
-
+      const parsedCellWidths = parseWidths(data.options.widths as string);
       if (parsedCellWidths.length > 0) {
-        // Apply widths to the table node found in the children list (excluding caption)
-        const tableNode = children.find((node) => node.type === 'table') as any;
-
-        if (tableNode && tableNode.children && Array.isArray(tableNode.children)) {
-          tableNode.children.forEach((row: any) => { // row is TableRow
-            if (row.children && Array.isArray(row.children)) {
-              row.children.forEach((cell: any, cellIndex: number) => { // cell is TableCell
-                if (cellIndex < parsedCellWidths.length) {
-                  cell.width = parsedCellWidths[cellIndex];
-                }
-              });
-            }
-          });
+        const tableNode = children.find((node) => node.type === 'table');
+        if (tableNode) {
+          applyWidthsToTable(tableNode, parsedCellWidths);
         }
       }
     }
@@ -195,14 +222,14 @@ export const listTableDirective: DirectiveSpec = {
     const table = {
       type: 'table',
       align: data.options?.align,
-      width: data.options?.width as string | undefined,
+      width: data.options?.width ? stripQuotes(data.options.width as string) : undefined,
       multipage: data.options?.multipage as boolean | undefined,
       children: topListChildren.map((topListItem) => {
         const nestedListChildren = topListItem.children?.[0]?.children || [];
         const row = {
           type: 'tableRow',
           children: nestedListChildren.map((nestedListItem) => {
-            const cell: GenericNode = { // Ensure cell is typed to allow adding width
+            const cell: GenericNode = {
               type: 'tableCell',
               header: headerCount > 0 ? true : undefined,
               children: nestedListItem.children,
@@ -216,27 +243,9 @@ export const listTableDirective: DirectiveSpec = {
     };
 
     if (data.options?.widths && typeof data.options.widths === 'string') {
-      const widthStrings = (data.options.widths as string).split(' ').filter((w) => w.trim() !== '');
-      const parsedWidths = widthStrings
-        .map((ws) => {
-          if (ws.endsWith('%')) {
-            return ws; // e.g., "30%"
-          }
-          const num = parseFloat(ws);
-          return isNaN(num) ? null : num; // e.g., 30 or null
-        })
-        .filter((w) => w !== null) as (string | number)[];
-
+      const parsedWidths = parseWidths(data.options.widths as string);
       if (parsedWidths.length > 0) {
-        table.children.forEach((row: any) => {
-          if (row.children && Array.isArray(row.children)) {
-            row.children.forEach((cell: any, cellIndex: number) => {
-              if (cellIndex < parsedWidths.length) {
-                cell.width = parsedWidths[cellIndex];
-              }
-            });
-          }
-        });
+        applyWidthsToTable(table as any, parsedWidths);
       }
     }
 
@@ -417,33 +426,15 @@ export const csvTableDirective: DirectiveSpec = {
     const table = {
       type: 'table',
       align: data.options?.align,
-      width: data.options?.width as string | undefined,
+      width: data.options?.width ? stripQuotes(data.options.width as string) : undefined,
       multipage: data.options?.multipage as boolean | undefined,
       children: rows,
     };
 
     if (data.options?.widths && typeof data.options.widths === 'string') {
-      const widthStrings = (data.options.widths as string).split(' ').filter((w) => w.trim() !== '');
-      const parsedWidths = widthStrings
-        .map((ws) => {
-          if (ws.endsWith('%')) {
-            return ws; // e.g., "30%"
-          }
-          const num = parseFloat(ws);
-          return isNaN(num) ? null : num; // e.g., 30 or null
-        })
-        .filter((w) => w !== null) as (string | number)[];
-
+      const parsedWidths = parseWidths(data.options.widths as string);
       if (parsedWidths.length > 0) {
-        table.children.forEach((row: any) => {
-          if (row.children && Array.isArray(row.children)) {
-            row.children.forEach((cell: any, cellIndex: number) => {
-              if (cellIndex < parsedWidths.length) {
-                cell.width = parsedWidths[cellIndex];
-              }
-            });
-          }
-        });
+        applyWidthsToTable(table as any, parsedWidths);
       }
     }
 
