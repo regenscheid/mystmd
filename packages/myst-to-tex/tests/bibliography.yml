@@ -1,0 +1,56 @@
+title: myst-to-tex bibliography rendering
+cases:
+  - title: bibliography directive renders \bibliography command
+    bibFilename: main.bib
+    mdast:
+      type: root
+      children:
+        - type: paragraph
+          children:
+            - type: text
+              value: 'Some text'
+        - type: bibliography
+    latex: |-
+      Some text
+
+      \bibliography{main}
+    hasBibliography: true
+  - title: bibliography directive without bibFilename is a no-op
+    mdast:
+      type: root
+      children:
+        - type: paragraph
+          children:
+            - type: text
+              value: 'Some text'
+        - type: bibliography
+    latex: |-
+      Some text
+    hasBibliography: false
+  - title: bibliography directive with custom bib filename
+    bibFilename: references.bib
+    mdast:
+      type: root
+      children:
+        - type: paragraph
+          children:
+            - type: text
+              value: 'Some text'
+        - type: bibliography
+    latex: |-
+      Some text
+
+      \bibliography{references}
+    hasBibliography: true
+  - title: no bibliography node means hasBibliography is false
+    bibFilename: main.bib
+    mdast:
+      type: root
+      children:
+        - type: paragraph
+          children:
+            - type: text
+              value: 'Just text, no bib directive'
+    latex: |-
+      Just text, no bib directive
+    hasBibliography: false

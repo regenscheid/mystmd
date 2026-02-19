@@ -357,6 +357,15 @@ const handlers: Record<string, Handler> = {
     state.write('\\printglossary[type=\\acronymtype, toctitle={}]');
     state.closeBlock(node);
   },
+  bibliography(node, state) {
+    const bibFilename = state.options.bibFilename;
+    if (!bibFilename) return;
+    // \bibliography expects the filename without the .bib extension
+    const bibName = bibFilename.replace(/\.bib$/, '');
+    state.write(`\\bibliography{${bibName}}`);
+    state.data.hasBibliography = true;
+    state.closeBlock(node);
+  },
   link(node, state) {
     state.usePackages('url', 'hyperref');
     const href = node.url;
@@ -642,6 +651,7 @@ const plugin: Plugin<[Options?], Root, VFile> = function (opts) {
       },
       commands: withRecursiveCommands(state),
       value: tex,
+      hasBibliography: state.data.hasBibliography,
     };
     file.result = result;
     return file;

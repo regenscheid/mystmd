@@ -21,6 +21,7 @@ export type LatexResult = {
   imports: string[];
   preamble: PreambleData;
   commands: Record<string, string>;
+  hasBibliography?: boolean;
 };
 
 /**
@@ -37,6 +38,7 @@ export type Options = MystToTexSettings & {
   handlers?: Record<string, Handler>;
   math?: MathPlugins;
   bibliography?: 'natbib' | 'biblatex';
+  bibFilename?: string;
   printGlossaries?: boolean;
   citestyle?: 'numerical-only';
   references?: References;
@@ -55,6 +57,7 @@ export type StateData = {
   isLongTableEnumerated?: boolean;
   hasProofs?: boolean;
   hasIndex?: boolean;
+  hasBibliography?: boolean;
   mathPlugins: SimplifiedMathPlugins;
   imports: Set<string>;
 };

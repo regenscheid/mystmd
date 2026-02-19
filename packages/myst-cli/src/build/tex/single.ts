@@ -50,11 +50,13 @@ export function mdastToTex(
   frontmatter: PageFrontmatter,
   templateYml: TemplateYml | null,
   printGlossaries: boolean,
+  bibFilename?: string,
 ) {
   const pipe = unified().use(mystToTex, {
     math: frontmatter?.math,
     citestyle: templateYml?.style?.citation,
     bibliography: templateYml?.style?.bibliography,
+    bibFilename,
     printGlossaries,
     references,
     ...frontmatter.settings?.myst_to_tex,
@@ -218,6 +220,7 @@ export async function localArticleToTexTemplated(
     path.join(path.dirname(output), DEFAULT_BIB_FILENAME),
     content,
   );
+  const bibFilename = bibtexWritten ? DEFAULT_BIB_FILENAME : undefined;
 
   const warningLogFn = (message: string) => {
     addWarningForFile(session, file, message, 'warn', {
@@ -278,7 +281,15 @@ export async function localArticleToTexTemplated(
           parts[def.id] = part?.value ?? '';
         }
       });
-      const result = mdastToTex(session, mdast, references, frontmatter, templateYml, true);
+      const result = mdastToTex(
+        session,
+        mdast,
+        references,
+        frontmatter,
+        templateYml,
+        true,
+        bibFilename,
+      );
       collectedImports = mergeTexTemplateImports(collectedImports, result);
       preambleData = mergePreambles(preambleData, result.preamble, warningLogFn);
       hasGlossaries = hasGlossaries || hasGlossary(mdast);
@@ -325,13 +336,16 @@ export async function localArticleToTexTemplated(
   // Fill in template
   session.log.info(toc(`📑 Exported TeX in %s, copying to ${output}`));
   const { preamble, suffix } = generatePreamble(preambleData);
+  // If any content file rendered a bibliography node (via the {bibliography} directive),
+  // skip passing bibliography to the template so it won't be rendered twice.
+  const contentHasBibliography = results.some((r) => r.hasBibliography);
   renderTemplate(mystTemplate, {
     contentOrPath: texContent + suffix,
     outputPath: output,
     frontmatter,
     parts,
     options: { ...frontmatter.options, ...templateOptions },
-    bibliography: bibtexWritten ? DEFAULT_BIB_FILENAME : undefined,
+    bibliography: contentHasBibliography ? undefined : bibFilename,
     sourceFile: file,
     imports: collectedImports,
     preamble,
