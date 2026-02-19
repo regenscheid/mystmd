@@ -368,7 +368,7 @@ cases:
               value: Some text after the table
     latex: |-
       \bigskip\noindent
-      \begin{tabular}{p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}}
       \toprule
       \textbf{Column 1} & \textbf{Column 2} & \textbf{Another\newline
       column}
@@ -385,7 +385,7 @@ cases:
       a & b & c & d \\
       e & f & g & h \\
       \bottomrule
-      \end{tabular}
+      \end{tabular*}
 
       \bigskip
 
