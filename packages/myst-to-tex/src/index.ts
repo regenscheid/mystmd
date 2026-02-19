@@ -340,7 +340,15 @@ const handlers: Record<string, Handler> = {
     // Nothing to do here
   },
   abbreviationList(node, state) {
-    state.renderChildren(node, false);
+    if (!state.printGlossary) {
+      state.renderChildren(node, false);
+      return;
+    }
+    state.usePackages('glossaries');
+    state.write('\\renewcommand*{\\glossarysection}[2][]{}');
+    state.ensureNewLine();
+    state.write('\\printglossary[type=\\acronymtype, toctitle={}]');
+    state.closeBlock(node);
   },
   link(node, state) {
     state.usePackages('url', 'hyperref');
