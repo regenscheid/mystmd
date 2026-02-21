@@ -95,11 +95,9 @@ const createGlossaryDefinitions = (tree: Root): Record<string, [string, string]>
 
 const createAcronymRef = (input: string): string => input.trim().toLowerCase();
 
-const createAcronymDefinitions = (tree: Root): Record<string, [string, string]> =>
-  // Note: Abbreviations contain their resolved values, hence there
-  //       can be many duplicates which will be collapsed when
-  //       creating the dictionary
-  Object.fromEntries(
+const createAcronymDefinitions = (tree: Root): Record<string, [string, string]> => {
+  // Collect from inline abbreviation nodes (these are resolved references)
+  const fromInline = Object.fromEntries(
     selectAll('abbreviation', tree)
       .map((node) => {
         const a = node as Abbreviation;
@@ -110,8 +108,35 @@ const createAcronymDefinitions = (tree: Root): Record<string, [string, string]> 
         const key = createAcronymRef(acronymText);
         return [key, [acronymText, a.title]]; // key => acronym, expansion
       })
-      .filter((x) => x.length > 0), // remove empty
+      .filter((x) => x.length > 0),
   );
+
+  // Also collect from abbreviationList > definitionList definitions,
+  // which may include entries never referenced inline in the document.
+  const fromList = Object.fromEntries(
+    selectAll('abbreviationList > definitionList > *', tree)
+      .map((node, i, siblings) => {
+        if (node.type !== 'definitionTerm') {
+          return [];
+        }
+        const dd = siblings[i + 1];
+        if (dd === undefined || dd.type !== 'definitionDescription') {
+          return [];
+        }
+        const acronymText = toText(node);
+        const expansion = toText(dd);
+        if (!acronymText || !expansion) {
+          return [];
+        }
+        const key = createAcronymRef(acronymText);
+        return [key, [acronymText, expansion]];
+      })
+      .filter((x) => x.length > 0),
+  );
+
+  // Inline entries take precedence (they have resolved titles from the transform)
+  return { ...fromList, ...fromInline };
+};
 
 const handlers: Record<string, Handler> = {
   text(node, state) {

@@ -65,3 +65,68 @@ cases:
     latex: |-
       Just text
     hasAbbreviationList: false
+  - title: unreferenced abbreviations from list are also collected
+    mdast:
+      type: root
+      children:
+        - type: block
+          children:
+            - type: paragraph
+              children:
+                - type: text
+                  value: 'Some text with '
+                - type: abbreviation
+                  title: Random Variable
+                  children:
+                    - type: text
+                      value: 'RV'
+        - type: abbreviationList
+          children:
+            - type: definitionList
+              children:
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: RV
+                - type: definitionDescription
+                  children:
+                    - type: text
+                      value: Random Variable
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: CTG
+                - type: definitionDescription
+                  children:
+                    - type: text
+                      value: Cryptographic Technology Group
+                - type: definitionTerm
+                  children:
+                    - type: text
+                      value: PCA
+                - type: definitionDescription
+                  children:
+                    - type: text
+                      value: Principal Component Analysis
+    printGlossaries: true
+    latex: |-
+      Some text with \acrshort{rv}
+
+      \mystmdprintacronyms
+    hasAbbreviationList: true
+    expectedPreamble: |
+      \providecommand{\mystmdprintacronyms}{%
+        \glsaddallunused[acronym]%
+        \renewcommand*{\glossarysection}[2][]{}%
+        \printglossary[type=\acronymtype,nonumberlist]%
+      }
+      \usepackage[acronym]{glossaries}
+      \makeglossaries
+
+      %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+      %%%%%%%%%%%%%%%%%%%  acronyms  %%%%%%%%%%%%%%%%%%%
+      \newacronym{rv}{RV}{Random Variable}
+      \newacronym{ctg}{CTG}{Cryptographic Technology Group}
+      \newacronym{pca}{PCA}{Principal Component Analysis}
+      %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
