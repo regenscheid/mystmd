@@ -68,8 +68,7 @@ cases:
     latex: |-
       A simple \gls{term-t1} process
 
-      \renewcommand*{\glossarysection}[2][]{}
-      \printglossary[type=main]
+      \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
   - title: one gls-ref in paragraph (glossary off)
@@ -172,8 +171,7 @@ cases:
     latex: |-
       A simple \gls{term-t1} process in the context of \gls{term-t2}
 
-      \renewcommand*{\glossarysection}[2][]{}
-      \printglossary[type=main]
+      \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
   - title: two gls-refs in paragraph (glossary off)
@@ -287,8 +285,7 @@ cases:
     latex: |-
       A simple \gls{term-t1} process
 
-      \renewcommand*{\glossarysection}[2][]{}
-      \printglossary[type=main]
+      \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
   - title: with missing glossary def
@@ -333,8 +330,7 @@ cases:
     latex: |-
       A simple PCA process
 
-      \renewcommand*{\glossarysection}[2][]{}
-      \printglossary[type=main]
+      \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
   - title: with missing glossary def and unresolved ref
@@ -375,8 +371,7 @@ cases:
     latex: |-
       A simple PCA process
 
-      \renewcommand*{\glossarysection}[2][]{}
-      \printglossary[type=main]
+      \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
   - title: with missing glossary def and empty glossary
@@ -554,8 +549,7 @@ cases:
     latex: |-
       These are \gls{term-t1} \acrshort{rv}s we consider
 
-      \renewcommand*{\glossarysection}[2][]{}
-      \printglossary[type=main]
+      \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
   - title: with one gls-ref and one abbreviation next to each other
@@ -603,8 +597,7 @@ cases:
     latex: |-
       These \acrshort{rv}s are \gls{term-t1} by hypothesis
 
-      \renewcommand*{\glossarysection}[2][]{}
-      \printglossary[type=main]
+      \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
   - title: with gls-refs and abbreviations
@@ -699,7 +692,6 @@ cases:
     latex: |-
       The concept of \gls{term-t1} \acrshort{rv}s is key to understanding \gls{term-t2}, and \gls{term-t3} in the context of \acrshort{qt}
 
-      \renewcommand*{\glossarysection}[2][]{}
-      \printglossary[type=main]
+      \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false

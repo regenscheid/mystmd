@@ -107,6 +107,18 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
       );
     }
   }
+  if (data.hasGlossary) {
+    // Provide a default definition for \mystmdprintglossary.
+    // Templates can override this with \renewcommand before \begin{document}.
+    // Default: suppress the glossary section heading and print the main glossary.
+    const lines = [
+      '\\providecommand{\\mystmdprintglossary}{%',
+      '  \\renewcommand*{\\glossarysection}[2][]{}%',
+      '  \\printglossary[type=main]%',
+      '}',
+    ];
+    preambleLines.push(lines.join('\n'));
+  }
   if (data.hasAbbreviationList) {
     // Provide a default definition for \mystmdprintacronyms.
     // Templates can override this with \renewcommand before \begin{document}.
@@ -138,6 +150,7 @@ export function mergePreambles(
   const hasProofs = current.hasProofs || next.hasProofs;
   const hasIndex = current.hasIndex || next.hasIndex;
   const hasBibliography = current.hasBibliography || next.hasBibliography;
+  const hasGlossary = current.hasGlossary || next.hasGlossary;
   const hasAbbreviationList = current.hasAbbreviationList || next.hasAbbreviationList;
   const bibFilename = current.bibFilename || next.bibFilename;
   const bibliography = current.bibliography || next.bibliography;
@@ -158,6 +171,7 @@ export function mergePreambles(
     hasProofs,
     hasIndex,
     hasBibliography,
+    hasGlossary,
     hasAbbreviationList,
     bibFilename,
     bibliography,

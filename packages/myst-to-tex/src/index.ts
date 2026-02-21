@@ -340,10 +340,10 @@ const handlers: Record<string, Handler> = {
       state.renderChildren(node, false);
       return;
     }
-    state.usePackages('glossaries');
-    state.write('\\renewcommand*{\\glossarysection}[2][]{}');
-    state.ensureNewLine();
-    state.write('\\printglossary[type=main]');
+    // Emit a custom macro that templates can override via \renewcommand.
+    // A default \providecommand is added to the preamble (see preamble.ts).
+    state.write('\\mystmdprintglossary');
+    state.data.hasGlossary = true;
     state.closeBlock(node);
   },
   abbreviationList(node, state) {
@@ -647,6 +647,7 @@ const plugin: Plugin<[Options?], Root, VFile> = function (opts) {
         hasProofs: state.data.hasProofs,
         hasIndex: state.data.hasIndex,
         hasBibliography: state.data.hasBibliography,
+        hasGlossary: state.data.hasGlossary,
         hasAbbreviationList: state.data.hasAbbreviationList,
         bibFilename: opts?.bibFilename,
         bibliography: opts?.bibliography,
