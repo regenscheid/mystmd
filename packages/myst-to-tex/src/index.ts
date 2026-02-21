@@ -641,8 +641,13 @@ const plugin: Plugin<[Options?], Root, VFile> = function (opts) {
     const state = new TexSerializer(file, node, opts ?? { handlers });
     const tex = (file.result as string).trim();
 
+    // The glossaries package (with or without [acronym] option) is managed by
+    // TexGlossaryAndAcronymSerializer in preamble.ts. Remove it from the imports
+    // set to prevent duplicate \usepackage{glossaries} declarations.
+    const imports = [...state.data.imports].filter((p) => p !== 'glossaries');
+
     const result: LatexResult = {
-      imports: [...state.data.imports],
+      imports,
       preamble: {
         hasProofs: state.data.hasProofs,
         hasIndex: state.data.hasIndex,
