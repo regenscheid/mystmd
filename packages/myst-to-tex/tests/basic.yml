@@ -242,7 +242,7 @@ cases:
       \textbf{Double nice!}
 
        \\
-      \hline
+      \midrule
       a & b & c & d \\
       e & f & g & h \\
       \bottomrule
@@ -381,7 +381,7 @@ cases:
       \textbf{Double nice!}
 
        \\
-      \hline
+      \midrule
       a & b & c & d \\
       e & f & g & h \\
       \bottomrule

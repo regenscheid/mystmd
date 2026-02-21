@@ -315,7 +315,7 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
       state.data.isLongTableEnumerated = undefined;
     }
 
-    state.write('\\hline'); // Top hline for first head in longtable
+    state.write('\\toprule'); // Top rule for first head in longtable
     state.ensureNewLine();
     let endHeader = false;
     // write the first header section (for longtable)
@@ -338,12 +338,12 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
 
     if (numHeaderRowsFound > 0) {
       state.ensureNewLine();
-      state.write('\\hline'); // End of first header rows
+      state.write('\\midrule'); // End of first header rows
       state.ensureNewLine();
       state.write('\\endfirsthead');
       state.ensureNewLine();
 
-      state.write('\\hline'); // For the continued header
+      state.write('\\toprule'); // Top rule for continued header
       state.ensureNewLine();
       state.write(
         `\\multicolumn{${numColumns}}{c}{\\tablename\\ \\thetable\\ -- \\textit{Continued from previous page}}\\\\`,
@@ -360,7 +360,7 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
         state.ensureNewLine();
       });
       state.ensureNewLine();
-      state.write('\\hline'); // End of continued header rows
+      state.write('\\midrule'); // End of continued header rows
       state.ensureNewLine();
       state.write('\\endhead');
       state.ensureNewLine();
@@ -405,13 +405,13 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
     // If the first cell in this row is a table header, make a line (for tabular)
     // For longtable, this is usually handled by \endhead or similar, but \hline can be used.
     if (!shouldUseLongTable && rowContent[0]?.header) {
-      state.write('\\hline');
+      state.write('\\midrule');
       state.ensureNewLine();
     }
   });
 
   if (shouldUseLongTable) {
-    state.write('\\hline'); // Bottom hline for longtable
+    state.write('\\bottomrule'); // Bottom rule for longtable
     state.ensureNewLine();
     state.write(endTableCommand); // \end{longtable}
     // tableWrapperSuffix is not set if shouldUseLongTable, so this block was dead code.
