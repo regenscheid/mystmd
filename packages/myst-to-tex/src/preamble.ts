@@ -114,6 +114,7 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
     // with all terms (even unused) and without page number index.
     const lines = [
       '\\providecommand{\\mystmdprintglossary}{%',
+      '  \\vspace{-\\parskip}% Remove extra space from blank line',
       '  \\glsaddallunused[main]%',
       '  \\renewcommand*{\\glossarysection}[2][]{}%',
       '  \\printglossary[type=main,nonumberlist]%',
@@ -127,6 +128,7 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
     // Default: print all acronyms (even unused) without page number index.
     const lines = [
       '\\providecommand{\\mystmdprintacronyms}{%',
+      '  \\vspace{-\\parskip}% Remove extra space from blank line',
       '  \\glsaddallunused[acronym]%',
       '  \\renewcommand*{\\glossarysection}[2][]{}%',
       '  \\printglossary[type=\\acronymtype,nonumberlist]%',
