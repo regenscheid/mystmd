@@ -365,6 +365,12 @@ const handlers: Record<string, Handler> = {
       state.renderChildren(node, false);
       return;
     }
+    // Remove the blank line left by the previous block's closeBlock().
+    // A blank line in LaTeX creates a \par with \parskip spacing which adds
+    // unwanted vertical space before the glossary list.
+    if (typeof state.file.result === 'string' && state.file.result.endsWith('\n\n')) {
+      state.file.result = state.file.result.slice(0, -1);
+    }
     // Emit a custom macro that templates can override via \renewcommand.
     // A default \providecommand is added to the preamble (see preamble.ts).
     state.write('\\mystmdprintglossary');
@@ -375,6 +381,10 @@ const handlers: Record<string, Handler> = {
     if (!state.printGlossary) {
       state.renderChildren(node, false);
       return;
+    }
+    // Remove the blank line left by the previous block's closeBlock().
+    if (typeof state.file.result === 'string' && state.file.result.endsWith('\n\n')) {
+      state.file.result = state.file.result.slice(0, -1);
     }
     // Emit a custom macro that templates can override via \renewcommand.
     // A default \providecommand is added to the preamble (see preamble.ts).

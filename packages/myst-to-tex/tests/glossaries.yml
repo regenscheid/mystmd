@@ -67,7 +67,6 @@ cases:
                           value: Principal Component Analysis
     latex: |-
       A simple \gls{term-t1} process
-
       \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
@@ -170,7 +169,6 @@ cases:
                           value: Multiple Linear Regression
     latex: |-
       A simple \gls{term-t1} process in the context of \gls{term-t2}
-
       \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
@@ -284,7 +282,6 @@ cases:
                           value: Multiple Linear Regression
     latex: |-
       A simple \gls{term-t1} process
-
       \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
@@ -329,7 +326,6 @@ cases:
                           value: Multiple Linear Regression
     latex: |-
       A simple PCA process
-
       \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
@@ -370,7 +366,6 @@ cases:
                           value: Multiple Linear Regression
     latex: |-
       A simple PCA process
-
       \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
@@ -548,7 +543,6 @@ cases:
                           value: Independent and Identically Distributed
     latex: |-
       These are \gls{term-t1} \acrshort{rv}s we consider
-
       \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
@@ -596,7 +590,6 @@ cases:
                           value: Independent and Identically Distributed
     latex: |-
       These \acrshort{rv}s are \gls{term-t1} by hypothesis
-
       \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false
@@ -691,7 +684,6 @@ cases:
                           value: Time Continuous Markov Chains
     latex: |-
       The concept of \gls{term-t1} \acrshort{rv}s is key to understanding \gls{term-t2}, and \gls{term-t3} in the context of \acrshort{qt}
-
       \mystmdprintglossary
     printGlossaries: true
     expectGlossary: false

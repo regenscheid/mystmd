@@ -19,12 +19,10 @@ cases:
     printGlossaries: true
     latex: |-
       Some text with \acrshort{rv}
-
       \mystmdprintacronyms
     hasAbbreviationList: true
     expectedPreamble: |
       \providecommand{\mystmdprintacronyms}{%
-        \vspace{-\parskip}% Remove extra space from blank line
         \glsaddallunused[acronym]%
         \renewcommand*{\glossarysection}[2][]{}%
         \printglossary[type=\acronymtype,nonumberlist]%
@@ -112,12 +110,10 @@ cases:
     printGlossaries: true
     latex: |-
       Some text with \acrshort{rv}
-
       \mystmdprintacronyms
     hasAbbreviationList: true
     expectedPreamble: |
       \providecommand{\mystmdprintacronyms}{%
-        \vspace{-\parskip}% Remove extra space from blank line
         \glsaddallunused[acronym]%
         \renewcommand*{\glossarysection}[2][]{}%
         \printglossary[type=\acronymtype,nonumberlist]%
