@@ -107,6 +107,19 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
       );
     }
   }
+  if (data.hasAbbreviationList) {
+    // Provide a default definition for \mystmdprintacronyms.
+    // Templates can override this with \renewcommand before \begin{document}.
+    // Default: print all acronyms (even unused) without page number index.
+    const lines = [
+      '\\providecommand{\\mystmdprintacronyms}{%',
+      '  \\glsaddallunused[acronym]%',
+      '  \\renewcommand*{\\glossarysection}[2][]{}%',
+      '  \\printglossary[type=\\acronymtype,nonumberlist]%',
+      '}',
+    ];
+    preambleLines.push(lines.join('\n'));
+  }
   if (data.printGlossaries) {
     const glossaryState = new TexGlossaryAndAcronymSerializer(data.glossary, data.abbreviations);
     preambleLines.push(glossaryState.preamble);
@@ -125,6 +138,7 @@ export function mergePreambles(
   const hasProofs = current.hasProofs || next.hasProofs;
   const hasIndex = current.hasIndex || next.hasIndex;
   const hasBibliography = current.hasBibliography || next.hasBibliography;
+  const hasAbbreviationList = current.hasAbbreviationList || next.hasAbbreviationList;
   const bibFilename = current.bibFilename || next.bibFilename;
   const bibliography = current.bibliography || next.bibliography;
   const printGlossaries = current.printGlossaries || next.printGlossaries;
@@ -144,6 +158,7 @@ export function mergePreambles(
     hasProofs,
     hasIndex,
     hasBibliography,
+    hasAbbreviationList,
     bibFilename,
     bibliography,
     printGlossaries,

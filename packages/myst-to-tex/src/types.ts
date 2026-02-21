@@ -12,6 +12,7 @@ export type PreambleData = {
   hasProofs?: boolean;
   hasIndex?: boolean;
   hasBibliography?: boolean;
+  hasAbbreviationList?: boolean;
   bibFilename?: string;
   bibliography?: 'natbib' | 'biblatex';
   printGlossaries?: boolean;
@@ -61,6 +62,7 @@ export type StateData = {
   hasProofs?: boolean;
   hasIndex?: boolean;
   hasBibliography?: boolean;
+  hasAbbreviationList?: boolean;
   mathPlugins: SimplifiedMathPlugins;
   imports: Set<string>;
 };

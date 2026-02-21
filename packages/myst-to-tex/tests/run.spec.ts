@@ -17,7 +17,7 @@ type TestCases = {
   cases: TestCase[];
 };
 
-const excludedYml = ['glossaries.yml', 'bibliography.yml'];
+const excludedYml = ['glossaries.yml', 'bibliography.yml', 'abbreviations.yml'];
 
 const casesList: TestCases[] = fs
   .readdirSync(__dirname)

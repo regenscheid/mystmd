@@ -1,0 +1,67 @@
+title: myst-to-tex abbreviationList rendering
+cases:
+  - title: abbreviationList emits custom macro
+    mdast:
+      type: root
+      children:
+        - type: block
+          children:
+            - type: paragraph
+              children:
+                - type: text
+                  value: 'Some text with '
+                - type: abbreviation
+                  title: Random Variable
+                  children:
+                    - type: text
+                      value: 'RV'
+        - type: abbreviationList
+    printGlossaries: true
+    latex: |-
+      Some text with \acrshort{rv}
+
+      \mystmdprintacronyms
+    hasAbbreviationList: true
+    expectedPreamble: |
+      \providecommand{\mystmdprintacronyms}{%
+        \glsaddallunused[acronym]%
+        \renewcommand*{\glossarysection}[2][]{}%
+        \printglossary[type=\acronymtype,nonumberlist]%
+      }
+      \usepackage[acronym]{glossaries}
+      \makeglossaries
+
+      %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+      %%%%%%%%%%%%%%%%%%%  acronyms  %%%%%%%%%%%%%%%%%%%
+      \newacronym{rv}{RV}{Random Variable}
+      %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  - title: abbreviationList without printGlossaries falls through
+    mdast:
+      type: root
+      children:
+        - type: block
+          children:
+            - type: paragraph
+              children:
+                - type: text
+                  value: 'Some text'
+        - type: abbreviationList
+    printGlossaries: false
+    latex: |-
+      Some text
+    hasAbbreviationList: false
+  - title: no abbreviationList node means hasAbbreviationList is false
+    mdast:
+      type: root
+      children:
+        - type: block
+          children:
+            - type: paragraph
+              children:
+                - type: text
+                  value: 'Just text'
+    printGlossaries: true
+    latex: |-
+      Just text
+    hasAbbreviationList: false
