@@ -92,14 +92,18 @@ export const containerHandler: Handler = (node, state) => {
 
   // Handle table containers with multipage: true separately
   // These will not be floating environments.
-  if (node.kind === 'table' && (node as any).multipage === true) {
+  // Check both the container's multipage flag (set by {table} directive) and
+  // the child table node's multipage flag (set by {list-table} / {csv-table} directives).
+  const childTableNode = node.children?.find((child: GenericNode) => child.type === 'table');
+  const isMultipage =
+    (node as any).multipage === true || (childTableNode as any)?.multipage === true;
+  if (node.kind === 'table' && isMultipage) {
     if (node.landscape) {
       state.usePackages('pdflscape');
       state.write('\\begin{landscape}');
       state.ensureNewLine();
     }
 
-    const tableContentNode = node.children?.find((child: GenericNode) => child.type === 'table');
     const captionNode = node.children?.find((child: GenericNode) => child.type === 'caption');
     const label = node.label ?? node.identifier;
 
@@ -112,10 +116,10 @@ export const containerHandler: Handler = (node, state) => {
     const lastContainer = state.data.isInContainer;
     state.data.isInContainer = true;
 
-    if (tableContentNode) {
+    if (childTableNode) {
       // Directly call the handler for the table node.
       // 'node' (the container) is passed as the parent argument.
-      state.handlers.table(tableContentNode, state, node);
+      state.handlers.table(childTableNode, state, node);
     } else {
       state.warn('Container with kind:table and multipage:true has no table child.');
       // Fallback: render all children if no specific table node is found

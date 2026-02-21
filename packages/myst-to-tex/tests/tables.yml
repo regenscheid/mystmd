@@ -488,3 +488,49 @@ cases:
       \bottomrule
       \end{tabular*}
       \end{table}
+
+  - title: "list-table with multipage on inner table node (not container)"
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: table
+          identifier: "tbl:list-long"
+          enumerated: true
+          children:
+            - type: caption
+              children:
+                - type: paragraph
+                  children: [{type: text, value: "A list-table longtable."}]
+            - type: table
+              multipage: true
+              children:
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      header: true
+                      children: [{type: paragraph, children: [{type: text, value: "Col A"}]}]
+                    - type: tableCell
+                      header: true
+                      children: [{type: paragraph, children: [{type: text, value: "Col B"}]}]
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "R1A"}]}]
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "R1B"}]}]
+    latex: |-
+      \begin{longtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \caption{A list-table longtable.}\label{tbl:list-long} \\
+      \hline
+      Col A & Col B \\
+      \hline
+      \endfirsthead
+      \hline
+      \multicolumn{2}{c}{\tablename\ \thetable\ -- \textit{Continued from previous page}}\\
+      Col A & Col B \\
+      \hline
+      \endhead
+      R1A & R1B \\
+      \hline
+      \end{longtable}
