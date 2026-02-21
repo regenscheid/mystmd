@@ -360,9 +360,10 @@ const handlers: Record<string, Handler> = {
   bibliography(node, state) {
     const bibFilename = state.options.bibFilename;
     if (!bibFilename) return;
-    // \bibliography expects the filename without the .bib extension
+    // Emit a custom macro that templates can override via \renewcommand.
+    // A default \providecommand is added to the preamble (see preamble.ts).
     const bibName = bibFilename.replace(/\.bib$/, '');
-    state.write(`\\bibliography{${bibName}}`);
+    state.write(`\\mystmdprintbibliography{${bibName}}`);
     state.data.hasBibliography = true;
     state.closeBlock(node);
   },
@@ -645,6 +646,9 @@ const plugin: Plugin<[Options?], Root, VFile> = function (opts) {
       preamble: {
         hasProofs: state.data.hasProofs,
         hasIndex: state.data.hasIndex,
+        hasBibliography: state.data.hasBibliography,
+        bibFilename: opts?.bibFilename,
+        bibliography: opts?.bibliography,
         printGlossaries: opts?.printGlossaries,
         glossary: state.glossary,
         abbreviations: state.abbreviations,

@@ -93,6 +93,20 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
   if (data.hasIndex) {
     preambleLines.push('\\makeindex');
   }
+  if (data.hasBibliography) {
+    // Provide a default definition for \mystmdprintbibliography.
+    // Templates can override this with \renewcommand before \begin{document}.
+    // \providecommand only defines if not already defined.
+    if (data.bibliography === 'biblatex') {
+      preambleLines.push(
+        '\\providecommand{\\mystmdprintbibliography}[1]{\\printbibliography}',
+      );
+    } else {
+      preambleLines.push(
+        '\\providecommand{\\mystmdprintbibliography}[1]{\\bibliography{#1}}',
+      );
+    }
+  }
   if (data.printGlossaries) {
     const glossaryState = new TexGlossaryAndAcronymSerializer(data.glossary, data.abbreviations);
     preambleLines.push(glossaryState.preamble);
@@ -110,6 +124,9 @@ export function mergePreambles(
 ) {
   const hasProofs = current.hasProofs || next.hasProofs;
   const hasIndex = current.hasIndex || next.hasIndex;
+  const hasBibliography = current.hasBibliography || next.hasBibliography;
+  const bibFilename = current.bibFilename || next.bibFilename;
+  const bibliography = current.bibliography || next.bibliography;
   const printGlossaries = current.printGlossaries || next.printGlossaries;
   Object.keys(next.glossary).forEach((key) => {
     if (Object.keys(current.glossary).includes(key)) {
@@ -123,5 +140,14 @@ export function mergePreambles(
   });
   const glossary = { ...next.glossary, ...current.glossary };
   const abbreviations = { ...next.abbreviations, ...current.abbreviations };
-  return { hasProofs, hasIndex, printGlossaries, glossary, abbreviations };
+  return {
+    hasProofs,
+    hasIndex,
+    hasBibliography,
+    bibFilename,
+    bibliography,
+    printGlossaries,
+    glossary,
+    abbreviations,
+  };
 }

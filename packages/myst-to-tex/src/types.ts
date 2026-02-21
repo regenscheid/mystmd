@@ -11,6 +11,9 @@ export type Handler = (node: any, state: ITexSerializer, parent: any) => void;
 export type PreambleData = {
   hasProofs?: boolean;
   hasIndex?: boolean;
+  hasBibliography?: boolean;
+  bibFilename?: string;
+  bibliography?: 'natbib' | 'biblatex';
   printGlossaries?: boolean;
   glossary: Record<string, [string, string]>;
   abbreviations: Record<string, [string, string]>;

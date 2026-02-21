@@ -1,6 +1,6 @@
 title: myst-to-tex bibliography rendering
 cases:
-  - title: bibliography directive renders \bibliography command
+  - title: bibliography directive renders custom macro
     bibFilename: main.bib
     mdast:
       type: root
@@ -13,8 +13,10 @@ cases:
     latex: |-
       Some text
 
-      \bibliography{main}
+      \mystmdprintbibliography{main}
     hasBibliography: true
+    expectedPreamble: |-
+      \providecommand{\mystmdprintbibliography}[1]{\bibliography{#1}}
   - title: bibliography directive without bibFilename is a no-op
     mdast:
       type: root
@@ -40,8 +42,28 @@ cases:
     latex: |-
       Some text
 
-      \bibliography{references}
+      \mystmdprintbibliography{references}
     hasBibliography: true
+    expectedPreamble: |-
+      \providecommand{\mystmdprintbibliography}[1]{\bibliography{#1}}
+  - title: bibliography directive with biblatex style
+    bibFilename: main.bib
+    bibliography: biblatex
+    mdast:
+      type: root
+      children:
+        - type: paragraph
+          children:
+            - type: text
+              value: 'Some text'
+        - type: bibliography
+    latex: |-
+      Some text
+
+      \mystmdprintbibliography{main}
+    hasBibliography: true
+    expectedPreamble: |-
+      \providecommand{\mystmdprintbibliography}[1]{\printbibliography}
   - title: no bibliography node means hasBibliography is false
     bibFilename: main.bib
     mdast:

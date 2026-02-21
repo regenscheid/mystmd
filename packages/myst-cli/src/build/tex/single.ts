@@ -246,6 +246,9 @@ export async function localArticleToTexTemplated(
   let collectedImports: TexTemplateImports = { imports: [], commands: {} };
   let preambleData: PreambleData = {
     hasProofs: false,
+    hasBibliography: false,
+    bibFilename,
+    bibliography: templateYml?.style?.bibliography,
     printGlossaries: false,
     glossary: {},
     abbreviations: {},
