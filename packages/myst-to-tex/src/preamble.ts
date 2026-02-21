@@ -110,11 +110,13 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
   if (data.hasGlossary) {
     // Provide a default definition for \mystmdprintglossary.
     // Templates can override this with \renewcommand before \begin{document}.
-    // Default: suppress the glossary section heading and print the main glossary.
+    // Default: suppress the glossary section heading and print the main glossary
+    // with all terms (even unused) and without page number index.
     const lines = [
       '\\providecommand{\\mystmdprintglossary}{%',
+      '  \\glsaddallunused[main]%',
       '  \\renewcommand*{\\glossarysection}[2][]{}%',
-      '  \\printglossary[type=main]%',
+      '  \\printglossary[type=main,nonumberlist]%',
       '}',
     ];
     preambleLines.push(lines.join('\n'));
