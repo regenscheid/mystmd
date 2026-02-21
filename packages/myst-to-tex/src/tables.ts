@@ -7,9 +7,19 @@ export const TOTAL_TABLE_WIDTH = 886;
 
 type TableCell = SpecTableCell & { colspan?: number; width?: number | string };
 
-export function renderPColumn(width: number) {
-  if (width === 1) return `p{\\dimexpr \\linewidth-2\\tabcolsep}`;
-  return `p{\\dimexpr ${width.toFixed(3)}\\linewidth-2\\tabcolsep}`;
+export function renderPColumn(width: number, align?: 'left' | 'center' | 'right') {
+  const dimExpr =
+    width === 1
+      ? `\\dimexpr \\linewidth-2\\tabcolsep`
+      : `\\dimexpr ${width.toFixed(3)}\\linewidth-2\\tabcolsep`;
+  switch (align) {
+    case 'center':
+      return `>{\\centering\\arraybackslash}p{${dimExpr}}`;
+    case 'right':
+      return `>{\\raggedleft\\arraybackslash}p{${dimExpr}}`;
+    default:
+      return `p{${dimExpr}}`;
+  }
 }
 
 /**
@@ -93,7 +103,27 @@ export function getColumnWidths(node: Table) {
     total === 0
       ? finalWidths.map(() => 1 / finalWidths.length)
       : finalWidths.map((w: number) => w / total);
-  const columnSpec = columnProportions.map((w: number) => renderPColumn(w)).join('');
+
+  // Extract per-column alignment from the first row that has alignment info
+  const columnAlignments: (('left' | 'center' | 'right') | undefined)[] = [];
+  for (let i = 0; i < node.children.length; i += 1) {
+    const row = node.children[i] as TableRow;
+    let colIdx = 0;
+    for (const cell of row.children as TableCell[]) {
+      const span = (cell as any).colspan ?? 1;
+      if ((cell as any).align) {
+        for (let s = 0; s < span; s++) {
+          columnAlignments[colIdx + s] = (cell as any).align;
+        }
+      }
+      colIdx += span;
+    }
+    if (columnAlignments.some((a) => a != null)) break;
+  }
+
+  const columnSpec = columnProportions
+    .map((w: number, i: number) => renderPColumn(w, columnAlignments[i]))
+    .join('');
 
   let calculatedTotalUserSpecifiedProportion = 1.0;
   if (isPercentageMode) {
@@ -115,6 +145,7 @@ export function getColumnWidths(node: Table) {
 
   return {
     columnProportions,
+    columnAlignments,
     totalUserSpecifiedProportion: calculatedTotalUserSpecifiedProportion,
     columnSpec,
     numColumns,
@@ -128,6 +159,7 @@ function renderTableCell(
   spanIdx: number,
   columnProportions: number[], // Renamed from widths
   childCount: number,
+  columnAlignments?: (('left' | 'center' | 'right') | undefined)[],
 ) {
   let renderedSpan = 1;
   const colspan = cell.colspan ?? 1;
@@ -136,7 +168,8 @@ function renderTableCell(
     for (let j = 0; j < colspan; j += 1) {
       widthProportion += columnProportions[spanIdx + j];
     }
-    state.write(`\\multicolumn{${colspan}}{${renderPColumn(widthProportion)}}{`);
+    const cellAlign = (cell as any).align ?? columnAlignments?.[spanIdx];
+    state.write(`\\multicolumn{${colspan}}{${renderPColumn(widthProportion, cellAlign)}}{`);
     renderedSpan = colspan;
   }
   if (cell.children.length === 1 && (cell.children[0].type as string) === 'paragraph') {
@@ -157,10 +190,14 @@ function renderTableCell(
  */
 export function renderNodeToLatex(node: Table, state: ITexSerializer) {
   state.usePackages('booktabs');
-  const { columnProportions, totalUserSpecifiedProportion, columnSpec, numColumns } =
+  const { columnProportions, columnAlignments, totalUserSpecifiedProportion, columnSpec, numColumns } =
     getColumnWidths(node);
   if (!numColumns) {
     throw new Error('invalid table format, no columns');
+  }
+  // Use the array package when column alignment modifiers (>{...}) are present
+  if (columnAlignments.some((a) => a === 'center' || a === 'right')) {
+    state.usePackages('array');
   }
   // TODO: Use totalUserSpecifiedProportion to influence table width if nodeWidth is not set
   // For now, it's calculated but not directly used in this function.
@@ -289,7 +326,7 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
         numHeaderRowsFound += 1;
         let spanIdx = 0;
         rowContent.forEach((cell, i) => {
-          spanIdx += renderTableCell(state, cell, i, spanIdx, columnProportions, rowContent.length);
+          spanIdx += renderTableCell(state, cell, i, spanIdx, columnProportions, rowContent.length, columnAlignments);
         });
         state.write(' \\\\');
         state.ensureNewLine();
@@ -317,7 +354,7 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
         if (index >= numHeaderRowsFound) return; // Only print header rows
         let spanIdx = 0;
         rowContent.forEach((cell, i) => {
-          spanIdx += renderTableCell(state, cell, i, spanIdx, columnProportions, rowContent.length);
+          spanIdx += renderTableCell(state, cell, i, spanIdx, columnProportions, rowContent.length, columnAlignments);
         });
         state.write(' \\\\');
         state.ensureNewLine();
@@ -361,7 +398,7 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
 
     let spanIdx = 0;
     rowContent.forEach((cell, i) => {
-      spanIdx += renderTableCell(state, cell, i, spanIdx, columnProportions, rowContent.length);
+      spanIdx += renderTableCell(state, cell, i, spanIdx, columnProportions, rowContent.length, columnAlignments);
     });
     state.write(' \\\\');
     state.ensureNewLine();

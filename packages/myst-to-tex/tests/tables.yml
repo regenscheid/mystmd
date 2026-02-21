@@ -481,7 +481,7 @@ cases:
     latex: |-
       \begin{table}[!htbp]
       \centering
-      \caption[]{This is a floated table.}\label{fig:my-floated-table}
+      \caption{This is a floated table.}\label{fig:my-floated-table}
       \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       Content \\

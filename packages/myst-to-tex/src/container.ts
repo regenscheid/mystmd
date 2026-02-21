@@ -213,13 +213,12 @@ export const captionHandler: Handler = (node, state) => {
   }
   state.ensureNewLine(true);
   const { nextCaptionNumbered: numbered, nextCaptionId: id } = state.data;
-  // The square brackets here hold the "listoffigures" alternative figure description.
-  // This field is present because multi-paragraph captions will fail without
-  // this single paragraph alternative. For now, since we do not use "listoffigures"
-  // the square brackets are simply left empty. See https://tex.stackexchange.com/a/48313
-  // Note: There might be a bug here for multi-paragraph, unnumbered, captions.
-  //       The syntax `caption[]*` and `caption*[]` do not work.
-  const command = numbered === false ? 'caption*' : 'caption[]';
+  // For unnumbered captions, use \caption* (no brackets needed).
+  // For numbered captions, use \caption (without empty brackets) so that
+  // the full caption text appears in the List of Tables/Figures.
+  // Previously this used 'caption[]' which produced \caption[]{...},
+  // causing blank entries in the ToC.  See https://tex.stackexchange.com/a/48313
+  const command = numbered === false ? 'caption*' : 'caption';
   const after = numbered && id ? `\\label{${id}}` : '';
   state.renderInlineEnvironment(node, command, { after });
 };
