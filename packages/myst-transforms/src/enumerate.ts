@@ -279,7 +279,7 @@ export function initializeTargetCounts(
     if (numbering.title?.enabled && depth - 1 <= (offset ?? 0) && prevCount != null) {
       return prevCount;
     }
-    if (!numbering.title?.enabled && depth <= (offset ?? 0)) {
+    if (!numbering.title?.enabled && depth < (offset ?? 0)) {
       return null;
     }
     return 0;
@@ -530,7 +530,7 @@ export function addChildrenFromTargetNode(
   const kind = kindFromNode(targetNode);
   const noNodeChildren = !node.children?.length;
   if (kind === TargetKind.heading) {
-    const numberHeading = shouldEnumerateNode(targetNode, TargetKind.heading, numbering);
+    const numberHeading = shouldEnumerateNode(targetNode, TargetKind.heading, numbering, offset);
     const template = getReferenceTemplate(
       { node: targetNode, kind },
       numbering,

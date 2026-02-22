@@ -201,12 +201,28 @@ export async function transformMdast(
     });
   }
 
+  const firstDepth = (titleDepth ?? 1) + (frontmatter.content_includes_title ? 0 : 1);
+  // If headingDepthTransform will shift heading depths downward, the numbering
+  // formula heading_${depth - 1 + offset} will produce heading_0 (which doesn't
+  // exist) for what were originally ## headings. Setting title.offset = depthShift
+  // compensates so the correct heading_N key is looked up at the post-transform depth.
+  const headingDepths = selectAll('heading', mdast).map((h: any) => h.depth as number);
+  const minHeadingDepth = headingDepths.length > 0 ? Math.min(...headingDepths) : undefined;
+  if (minHeadingDepth != null && firstDepth < minHeadingDepth) {
+    const depthShift = minHeadingDepth - firstDepth;
+    if (!frontmatter.numbering) frontmatter.numbering = {};
+    if (!frontmatter.numbering.title) frontmatter.numbering.title = {};
+    if (frontmatter.numbering.title.offset == null) {
+      frontmatter.numbering.title.offset = depthShift;
+    }
+  }
+
   const pipe = unified()
     .use(reconstructHtmlPlugin) // We need to group and link the HTML first
     .use(htmlPlugin, { htmlHandlers }) // Some of the HTML plugins need to operate on the transformed html, e.g. figure caption transforms
     .use(basicTransformationsPlugin, {
       parser: (content: string) => parseMyst(session, content, file),
-      firstDepth: (titleDepth ?? 1) + (frontmatter.content_includes_title ? 0 : 1),
+      firstDepth,
     })
     .use(inlineMathSimplificationPlugin, { replaceSymbol: false })
     .use(mathPlugin, { macros: frontmatter.math });
