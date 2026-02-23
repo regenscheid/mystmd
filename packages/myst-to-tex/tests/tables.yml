@@ -534,3 +534,155 @@ cases:
       R1A & R1B \\
       \bottomrule
       \end{longtable}
+
+  - title: "Float option: false (pinned with [H])"
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: table
+          float: "false"
+          identifier: "tbl:pinned"
+          enumerated: true
+          children:
+            - type: caption
+              children:
+                - type: paragraph
+                  children: [{type: text, value: "Pinned table."}]
+            - type: table
+              children:
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "A"}]}]
+    latex: |-
+      \begin{table}[H]
+      \centering
+      \caption{Pinned table.}\label{tbl:pinned}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \toprule
+      A \\
+      \bottomrule
+      \end{tabular*}
+      \end{table}
+
+  - title: "Float option: true (default !htbp)"
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: table
+          float: "true"
+          children:
+            - type: table
+              children:
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "B"}]}]
+    latex: |-
+      \begin{table}[!htbp]
+      \centering
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \toprule
+      B \\
+      \bottomrule
+      \end{tabular*}
+      \end{table}
+
+  - title: "Float option: here top (produces [!ht] with default relaxed)"
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: table
+          float: "here top"
+          children:
+            - type: table
+              children:
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "C"}]}]
+    latex: |-
+      \begin{table}[!ht]
+      \centering
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \toprule
+      C \\
+      \bottomrule
+      \end{tabular*}
+      \end{table}
+
+  - title: "Float option with float-strict false: here top bottom (produces [!htb])"
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: table
+          float: "here top bottom"
+          floatStrict: false
+          children:
+            - type: table
+              children:
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "D"}]}]
+    latex: |-
+      \begin{table}[!htb]
+      \centering
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \toprule
+      D \\
+      \bottomrule
+      \end{tabular*}
+      \end{table}
+
+  - title: "Float option: top-bottom shorthand (produces [!tb] with default relaxed)"
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: table
+          float: "top-bottom"
+          children:
+            - type: table
+              children:
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "E"}]}]
+    latex: |-
+      \begin{table}[!tb]
+      \centering
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \toprule
+      E \\
+      \bottomrule
+      \end{tabular*}
+      \end{table}
+
+  - title: "Float-strict true removes ! modifier (produces [htbp])"
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: table
+          floatStrict: true
+          children:
+            - type: table
+              children:
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children: [{type: paragraph, children: [{type: text, value: "F"}]}]
+    latex: |-
+      \begin{table}[htbp]
+      \centering
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \toprule
+      F \\
+      \bottomrule
+      \end{tabular*}
+      \end{table}

@@ -85,6 +85,21 @@ export const tableDirective: DirectiveSpec = {
       type: Boolean,
       doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
     },
+    float: {
+      type: String,
+      doc: `Controls the LaTeX float placement of the table. Accepted values:
+
+- Not specified: defaults to \`htbp\` (LaTeX chooses the best placement)
+- \`true\`: same as default (\`htbp\`)
+- \`false\`: disable floating, pin the table in place (uses \`[H]\`)
+- One or more placement keywords separated by spaces: \`here\`, \`top\`, \`bottom\`, \`page\`
+  (e.g., \`here top\` produces \`[ht]\`, \`top bottom\` produces \`[tb]\`)
+- \`top-bottom\` is accepted as a shorthand for \`top bottom\``,
+    },
+    'float-strict': {
+      type: Boolean,
+      doc: "If true, removes the LaTeX `!` modifier from the float placement specifier, enforcing LaTeX's strict internal constraints for placing floats. Defaults to false.",
+    },
     widths: {
       type: String,
       doc: "A space-separated list of column widths. Values can be numbers (interpreted as percentages, e.g., '30 40 30') or explicit percentages (e.g., '30% 40% 30%'). These are applied to the columns of the table.",
@@ -114,6 +129,12 @@ export const tableDirective: DirectiveSpec = {
     }
     if (data.options?.multipage) {
       (container as any).multipage = data.options.multipage as boolean;
+    }
+    if (data.options?.float !== undefined) {
+      (container as any).float = data.options.float as string;
+    }
+    if (data.options?.['float-strict'] !== undefined) {
+      (container as any).floatStrict = data.options['float-strict'] as boolean;
     }
 
     // Process :widths: for tableDirective
@@ -172,6 +193,21 @@ export const listTableDirective: DirectiveSpec = {
     multipage: {
       type: Boolean,
       doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
+    },
+    float: {
+      type: String,
+      doc: `Controls the LaTeX float placement of the table. Accepted values:
+
+- Not specified: defaults to \`htbp\` (LaTeX chooses the best placement)
+- \`true\`: same as default (\`htbp\`)
+- \`false\`: disable floating, pin the table in place (uses \`[H]\`)
+- One or more placement keywords separated by spaces: \`here\`, \`top\`, \`bottom\`, \`page\`
+  (e.g., \`here top\` produces \`[ht]\`, \`top bottom\` produces \`[tb]\`)
+- \`top-bottom\` is accepted as a shorthand for \`top bottom\``,
+    },
+    'float-strict': {
+      type: Boolean,
+      doc: "If true, removes the LaTeX `!` modifier from the float placement specifier, enforcing LaTeX's strict internal constraints for placing floats. Defaults to false.",
     },
     widths: {
       type: String,
@@ -250,12 +286,18 @@ export const listTableDirective: DirectiveSpec = {
     }
 
     children.push(table);
-    const container = {
+    const container: GenericNode = {
       type: 'container',
       kind: 'table',
       children,
     };
     addCommonDirectiveOptions(data, container);
+    if (data.options?.float !== undefined) {
+      container.float = data.options.float as string;
+    }
+    if (data.options?.['float-strict'] !== undefined) {
+      container.floatStrict = data.options['float-strict'] as boolean;
+    }
     return [container];
   },
 };
@@ -354,6 +396,21 @@ export const csvTableDirective: DirectiveSpec = {
       type: Boolean,
       doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
     },
+    float: {
+      type: String,
+      doc: `Controls the LaTeX float placement of the table. Accepted values:
+
+- Not specified: defaults to \`htbp\` (LaTeX chooses the best placement)
+- \`true\`: same as default (\`htbp\`)
+- \`false\`: disable floating, pin the table in place (uses \`[H]\`)
+- One or more placement keywords separated by spaces: \`here\`, \`top\`, \`bottom\`, \`page\`
+  (e.g., \`here top\` produces \`[ht]\`, \`top bottom\` produces \`[tb]\`)
+- \`top-bottom\` is accepted as a shorthand for \`top bottom\``,
+    },
+    'float-strict': {
+      type: Boolean,
+      doc: "If true, removes the LaTeX `!` modifier from the float placement specifier, enforcing LaTeX's strict internal constraints for placing floats. Defaults to false.",
+    },
     widths: {
       type: String,
       doc: "A space-separated list of column widths. Values can be numbers (interpreted as percentages, e.g., '30 40 30') or explicit percentages (e.g., '30% 40% 30%'). These are applied to the columns of the table.",
@@ -438,12 +495,18 @@ export const csvTableDirective: DirectiveSpec = {
       }
     }
 
-    const container = {
+    const container: GenericNode = {
       type: 'container',
       kind: 'table',
       children: [...captions, table],
     };
     addCommonDirectiveOptions(data, container);
+    if (data.options?.float !== undefined) {
+      container.float = data.options.float as string;
+    }
+    if (data.options?.['float-strict'] !== undefined) {
+      container.floatStrict = data.options['float-strict'] as boolean;
+    }
 
     return [container];
   },

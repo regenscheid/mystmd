@@ -70,14 +70,68 @@ function nodeToCommand(node: Image | Table | Code | Math) {
   }
 }
 
+const FLOAT_KEYWORD_MAP: Record<string, string> = {
+  here: 'h',
+  top: 't',
+  bottom: 'b',
+  page: 'p',
+};
+
+/**
+ * Parse a `:float:` directive value into a LaTeX float placement specifier.
+ *
+ * @param value    - The `:float:` option value (e.g. `'here top'`, `'false'`, `'true'`)
+ * @param relaxed  - Whether to prepend `!` (the LaTeX override modifier) to the
+ *                   placement string (from the separate `:float-relaxed:` option)
+ *
+ * Accepted formats for `value`:
+ * - `undefined`        → `undefined` (caller falls back to default)
+ * - `''` / `'true'`    → `'htbp'` (or `'!htbp'` when `relaxed` is true)
+ * - `'false'`          → `'H'` (requires `float` package, ignores `relaxed`)
+ * - Keywords: `'here'`, `'top'`, `'bottom'`, `'page'` or combinations
+ *   separated by spaces / hyphens (e.g. `'here top'`, `'top-bottom'`)
+ */
+export function parseFloatPlacement(
+  value: string | undefined,
+  relaxed?: boolean,
+): string | undefined {
+  if (value === undefined) return undefined;
+  const trimmed = value.trim().toLowerCase();
+  if (trimmed === '' || trimmed === 'true') {
+    return relaxed ? '!htbp' : 'htbp';
+  }
+  if (trimmed === 'false') return 'H';
+
+  // Split on whitespace and hyphens to support "here top", "top-bottom", etc.
+  const parts = trimmed.split(/[\s-]+/).filter((s) => s !== '');
+  let result = '';
+  for (const part of parts) {
+    const mapped = FLOAT_KEYWORD_MAP[part];
+    if (mapped) result += mapped;
+  }
+
+  if (!result) return relaxed ? '!htbp' : 'htbp'; // unrecognised value → safe default
+  return relaxed ? `!${result}` : result;
+}
+
 function nodeToLaTeXOptions(node: Image | Table | Code | Math) {
+  const floatValue = (node as any).float as string | undefined;
+  const strict = (node as any).floatStrict as boolean | undefined;
+  const relaxed = !(strict ?? false);
+
+  // If the node has an explicit :float: value, use it
+  if (floatValue !== undefined) {
+    return parseFloatPlacement(floatValue, relaxed);
+  }
+
+  // Default behaviour when :float: is not specified
   const kind = determineCaptionKind(node);
   switch (kind) {
     case CaptionKind.fig:
     case CaptionKind.table:
-      return '!htbp';
+      return relaxed ? '!htbp' : 'htbp';
     case CaptionKind.code:
-      return 'h';
+      return relaxed ? '!h' : 'h';
     case CaptionKind.eq:
     default:
       return undefined;
@@ -180,6 +234,11 @@ export const containerHandler: Handler = (node, state) => {
   // It returns 'figure' or 'figure*' otherwise. This is for the float environment.
 
   const bracketOpts = nodeToLaTeXOptions(node); // LaTeX options like [!htbp]
+
+  // The [H] specifier requires the float package
+  if (bracketOpts === 'H') {
+    state.usePackages('float');
+  }
 
   if (before) state.write(before);
   state.write(`\\begin{${command}}${bracketOpts ? `[${bracketOpts}]` : ''}\n`);
