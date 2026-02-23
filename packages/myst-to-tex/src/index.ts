@@ -164,7 +164,7 @@ const handlers: Record<string, Handler> = {
     }
     state.renderChildren(node, true);
     state.write('}');
-    if (enumerated !== false && label && !node.implicit) {
+    if (label && !node.implicit) {
       state.write(`\\label{${label}}`);
     }
     addIndexEntries(node, state);
@@ -468,8 +468,10 @@ const handlers: Record<string, Handler> = {
     if (node.enumerator && rendered.includes(node.enumerator)) {
       // Numbered reference: replace the baked-in enumerator with \ref{id}
       // so LaTeX resolves the number and keeps it in sync.
+      const replaced = rendered.replace(node.enumerator, `\\ref{${id}}`);
+      // Convert spaces before \ref to non-breaking ~ (LaTeX convention)
       state.file.result =
-        out.slice(0, startPos) + rendered.replace(node.enumerator, `\\ref{${id}}`);
+        out.slice(0, startPos) + replaced.replace(/\s+\\ref\{/g, '~\\ref{');
     } else {
       // Unnumbered or name-only reference: wrap in \hyperref for a clickable link.
       state.file.result = out.slice(0, startPos) + `\\hyperref[${id}]{${rendered}}`;
