@@ -260,6 +260,11 @@ const defaultMdast: Record<string, TokenHandlerSpec> = {
   },
   tr: {
     type: 'tableRow',
+    getAttrs(token) {
+      return {
+        ruleAfter: token.meta?.ruleAfter || undefined,
+      };
+    },
   },
   th: {
     type: 'tableCell',

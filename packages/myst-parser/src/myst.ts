@@ -17,6 +17,7 @@ import {
   deflistPlugin,
   tasklistPlugin,
   citationsPlugin,
+  tableRulePlugin,
 } from './plugins.js';
 import { applyDirectives } from './directives.js';
 import { applyRoles } from './roles.js';
@@ -78,7 +79,10 @@ export function createTokenizer(opts?: Options) {
   }
   if (extensions.strikethrough) tokenizer.enable('strikethrough');
   if (extensions.smartquotes) tokenizer.enable('smartquotes');
-  if (extensions.tables) tokenizer.enable('table');
+  if (extensions.tables) {
+    tokenizer.enable('table');
+    tokenizer.use(tableRulePlugin);
+  }
   if (extensions.colonFences) tokenizer.use(colonFencePlugin);
   if (extensions.frontmatter) tokenizer.use(frontMatterPlugin, () => ({})).use(convertFrontMatter);
   if (extensions.blocks) tokenizer.use(mystBlockPlugin);

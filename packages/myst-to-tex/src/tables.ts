@@ -391,7 +391,8 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
   }
 
 
-  node.children.forEach(({ children: rowContent }, index) => {
+  node.children.forEach((row, index) => {
+    const rowContent = row.children;
     // For longtable, header rows are already rendered as part of \endfirsthead, \endhead
     // So they must be skipped here.
     if (shouldUseLongTable && index < numHeaderRowsFound) return;
@@ -407,6 +408,12 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
     if (!shouldUseLongTable && rowContent[0]?.header) {
       state.write('\\midrule');
       state.ensureNewLine();
+    }
+    // Emit a light horizontal rule after this row if the source used +--- syntax
+    if ((row as any).ruleAfter) {
+      state.write('\\lightrule');
+      state.ensureNewLine();
+      state.data.hasTableRules = true;
     }
   });
 

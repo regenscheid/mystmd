@@ -686,3 +686,83 @@ cases:
       \bottomrule
       \end{tabular*}
       \end{table}
+
+  - title: "Table with ruleAfter on a body row (lightrule)"
+    mdast:
+      type: root
+      children:
+        - type: table
+          children:
+            - type: tableRow
+              children:
+                - type: tableCell
+                  header: true
+                  children: [{type: paragraph, children: [{type: text, value: "Col A"}]}]
+                - type: tableCell
+                  header: true
+                  children: [{type: paragraph, children: [{type: text, value: "Col B"}]}]
+            - type: tableRow
+              ruleAfter: light
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: "R1A"}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: "R1B"}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: "R2A"}]}]
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: "R2B"}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \toprule
+      Col A & Col B \\
+      \midrule
+      R1A & R1B \\
+      \lightrule
+      R2A & R2B \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip
+
+  - title: "Table with multiple ruleAfter rows"
+    mdast:
+      type: root
+      children:
+        - type: table
+          children:
+            - type: tableRow
+              ruleAfter: light
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: "A"}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: "B"}]}]
+            - type: tableRow
+              ruleAfter: light
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: "C"}]}]
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children: [{type: paragraph, children: [{type: text, value: "D"}]}]
+    latex: |-
+      \bigskip\noindent
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \toprule
+      A \\
+      \lightrule
+      B \\
+      C \\
+      \lightrule
+      D \\
+      \bottomrule
+      \end{tabular*}
+
+      \bigskip

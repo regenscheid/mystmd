@@ -121,6 +121,14 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
     ];
     preambleLines.push(lines.join('\n'));
   }
+  if (data.hasTableRules) {
+    // Provide a thin horizontal rule command for use between table rows.
+    // Requires the booktabs package (automatically loaded for all tables).
+    // Templates can override this with \renewcommand.
+    preambleLines.push(
+      '\\providecommand{\\lightrule}{\\specialrule{0.25pt}{0pt}{0pt}}',
+    );
+  }
   if (data.hasAbbreviationList) {
     // Provide a default definition for \mystmdprintacronyms.
     // Templates can override this with \renewcommand before \begin{document}.
@@ -154,6 +162,7 @@ export function mergePreambles(
   const hasBibliography = current.hasBibliography || next.hasBibliography;
   const hasGlossary = current.hasGlossary || next.hasGlossary;
   const hasAbbreviationList = current.hasAbbreviationList || next.hasAbbreviationList;
+  const hasTableRules = current.hasTableRules || next.hasTableRules;
   const bibFilename = current.bibFilename || next.bibFilename;
   const bibliography = current.bibliography || next.bibliography;
   const printGlossaries = current.printGlossaries || next.printGlossaries;
@@ -175,6 +184,7 @@ export function mergePreambles(
     hasBibliography,
     hasGlossary,
     hasAbbreviationList,
+    hasTableRules,
     bibFilename,
     bibliography,
     printGlossaries,
