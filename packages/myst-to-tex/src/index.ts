@@ -455,15 +455,25 @@ const handlers: Record<string, Handler> = {
       glossaryReferenceHandler(node, state, parent);
       return;
     }
-    // Note: if the md doc references a term not defined in the glossary,
-    //       the mdast will not have kind=definitionTerm and the logic
-    //       will follow this branch
-
-    // Look up reference and add the text
-    const usedTemplate = node.template?.includes('%s') ? node.template : undefined;
-    const text = (usedTemplate ?? toText(node))?.replace(/\s/g, '~') || '%s';
+    state.usePackages('hyperref');
     const id = node.label;
-    state.write(text.replace(/%s/g, `\\ref{${id}}`));
+    // Render children to get the formatted reference text.
+    // fillReferenceEnumerators (upstream) has already resolved %s, {name},
+    // {number} in node.children, so renderChildren produces the full text
+    // with proper LaTeX formatting (bold, italic, etc.).
+    const out = state.file.result as string;
+    const startPos = out.length;
+    state.renderChildren(node, true);
+    const rendered = (state.file.result as string).slice(startPos);
+    if (node.enumerator && rendered.includes(node.enumerator)) {
+      // Numbered reference: replace the baked-in enumerator with \ref{id}
+      // so LaTeX resolves the number and keeps it in sync.
+      state.file.result =
+        out.slice(0, startPos) + rendered.replace(node.enumerator, `\\ref{${id}}`);
+    } else {
+      // Unnumbered or name-only reference: wrap in \hyperref for a clickable link.
+      state.file.result = out.slice(0, startPos) + `\\hyperref[${id}]{${rendered}}`;
+    }
   },
   citeGroup(node, state) {
     if (state.options.citestyle === 'numerical-only') {
