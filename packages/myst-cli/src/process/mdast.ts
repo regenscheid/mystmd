@@ -166,10 +166,15 @@ export async function transformMdast(
     },
     projectPath,
   );
-  if (offset) {
-    if (!frontmatter.numbering) frontmatter.numbering = {};
-    if (!frontmatter.numbering.title) frontmatter.numbering.title = {};
-    if (frontmatter.numbering.title.offset == null) frontmatter.numbering.title.offset = offset;
+  // Apply the multi-page nesting offset to title.offset, but ONLY when title numbering
+  // is enabled. When title numbering is off, applying the offset shifts the heading
+  // enumeration formula (heading_${depth - 1 + offset}) to reference a non-existent
+  // heading level, producing wrong enumerators like "0.1" instead of "1".
+  if (offset && frontmatter.numbering?.title?.enabled) {
+    if (frontmatter.numbering?.title?.offset == null) {
+      frontmatter.numbering = { ...frontmatter.numbering };
+      frontmatter.numbering.title = { ...(frontmatter.numbering?.title ?? {}), offset };
+    }
   }
   await addEditUrl(session, frontmatter, file);
   const references: References = {
@@ -208,13 +213,27 @@ export async function transformMdast(
   // compensates so the correct heading_N key is looked up at the post-transform depth.
   const headingDepths = selectAll('heading', mdast).map((h: any) => h.depth as number);
   const minHeadingDepth = headingDepths.length > 0 ? Math.min(...headingDepths) : undefined;
+  // Compute the needed title offset (if any) without mutating shared objects.
+  // Two cases require offset adjustment:
+  // 1) When the heading depth transform shifts depths downward (firstDepth < minHeadingDepth)
+  // 2) When firstDepth is 1, title numbering is disabled, and # headings are content
+  //    (not the title) — the formula heading_${depth - 1 + offset} maps depth 1 to
+  //    heading_0 (which doesn't exist), so offset = 1 is needed.
+  let neededOffset: number | undefined;
   if (minHeadingDepth != null && firstDepth < minHeadingDepth) {
-    const depthShift = minHeadingDepth - firstDepth;
-    if (!frontmatter.numbering) frontmatter.numbering = {};
-    if (!frontmatter.numbering.title) frontmatter.numbering.title = {};
-    if (frontmatter.numbering.title.offset == null) {
-      frontmatter.numbering.title.offset = depthShift;
-    }
+    neededOffset = minHeadingDepth - firstDepth;
+  } else if (
+    minHeadingDepth != null &&
+    firstDepth === 1 &&
+    !frontmatter.content_includes_title &&
+    !frontmatter.numbering?.title?.enabled
+  ) {
+    neededOffset = 1;
+  }
+  if (neededOffset != null && frontmatter.numbering?.title?.offset == null) {
+    // Create fresh objects to avoid mutating shared references from project config
+    frontmatter.numbering = { ...frontmatter.numbering };
+    frontmatter.numbering.title = { ...(frontmatter.numbering.title ?? {}), offset: neededOffset };
   }
 
   const pipe = unified()
