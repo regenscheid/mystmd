@@ -7,13 +7,27 @@
   "frontmatter": {
     "title": "This is page B - title in markdown",
     "content_includes_title": false,
-    "authors": [{ "id": "Franklin Koch", "name": "Franklin Koch" }],
+    "authors": [
+      {
+        "id": "Franklin Koch",
+        "name": "Franklin Koch"
+      }
+    ],
     "date": "2025-01-09",
-    "numbering": { "figure": { "enabled": true, "continue": true }, "title": { "offset": 1 } },
+    "numbering": {
+      "figure": {
+        "enabled": true,
+        "continue": true
+      }
+    },
     "thumbnail": "/image-1eb130443794fcf914583282b20c2f71.png",
     "thumbnailOptimized": "/image-1eb130443794fcf914583282b20c2f71.webp",
     "exports": [
-      { "format": "md", "filename": "b.md", "url": "/b-e101a99bf08f18b51ac51491c9b141fb.md" }
+      {
+        "format": "md",
+        "filename": "b.md",
+        "url": "/b-e101a99bf08f18b51ac51491c9b141fb.md"
+      }
     ]
   },
   "mdast": {
@@ -25,14 +39,29 @@
           {
             "type": "heading",
             "depth": 2,
-            "position": { "start": { "line": 3, "column": 1 }, "end": { "line": 3, "column": 1 } },
+            "position": {
+              "start": {
+                "line": 3,
+                "column": 1
+              },
+              "end": {
+                "line": 3,
+                "column": 1
+              }
+            },
             "children": [
               {
                 "type": "text",
                 "value": "Heading one on page B",
                 "position": {
-                  "start": { "line": 3, "column": 1 },
-                  "end": { "line": 3, "column": 1 }
+                  "start": {
+                    "line": 3,
+                    "column": 1
+                  },
+                  "end": {
+                    "line": 3,
+                    "column": 1
+                  }
                 },
                 "key": "Fn4Rcvr7T3"
               }
@@ -45,14 +74,29 @@
           },
           {
             "type": "paragraph",
-            "position": { "start": { "line": 5, "column": 1 }, "end": { "line": 5, "column": 1 } },
+            "position": {
+              "start": {
+                "line": 5,
+                "column": 1
+              },
+              "end": {
+                "line": 5,
+                "column": 1
+              }
+            },
             "children": [
               {
                 "type": "text",
                 "value": "Some text",
                 "position": {
-                  "start": { "line": 5, "column": 1 },
-                  "end": { "line": 5, "column": 1 }
+                  "start": {
+                    "line": 5,
+                    "column": 1
+                  },
+                  "end": {
+                    "line": 5,
+                    "column": 1
+                  }
                 },
                 "key": "LfSUUJ50aC"
               }
@@ -62,14 +106,29 @@
           {
             "type": "heading",
             "depth": 3,
-            "position": { "start": { "line": 7, "column": 1 }, "end": { "line": 7, "column": 1 } },
+            "position": {
+              "start": {
+                "line": 7,
+                "column": 1
+              },
+              "end": {
+                "line": 7,
+                "column": 1
+              }
+            },
             "children": [
               {
                 "type": "text",
                 "value": "Heading two on page B",
                 "position": {
-                  "start": { "line": 7, "column": 1 },
-                  "end": { "line": 7, "column": 1 }
+                  "start": {
+                    "line": 7,
+                    "column": 1
+                  },
+                  "end": {
+                    "line": 7,
+                    "column": 1
+                  }
                 },
                 "key": "rIYO2uqTaU"
               }
@@ -82,14 +141,29 @@
           },
           {
             "type": "paragraph",
-            "position": { "start": { "line": 9, "column": 1 }, "end": { "line": 9, "column": 1 } },
+            "position": {
+              "start": {
+                "line": 9,
+                "column": 1
+              },
+              "end": {
+                "line": 9,
+                "column": 1
+              }
+            },
             "children": [
               {
                 "type": "text",
                 "value": "More text",
                 "position": {
-                  "start": { "line": 9, "column": 1 },
-                  "end": { "line": 9, "column": 1 }
+                  "start": {
+                    "line": 9,
+                    "column": 1
+                  },
+                  "end": {
+                    "line": 9,
+                    "column": 1
+                  }
                 },
                 "key": "vjKg945S03"
               }
@@ -104,7 +178,9 @@
                 "type": "image",
                 "url": "/image-1eb130443794fcf914583282b20c2f71.png",
                 "alt": "I would like this to be figure 2",
-                "data": { "altTextIsAutoGenerated": true },
+                "data": {
+                  "altTextIsAutoGenerated": true
+                },
                 "key": "ecPgTyXPy8",
                 "urlSource": "image.png",
                 "urlOptimized": "/image-1eb130443794fcf914583282b20c2f71.webp"
@@ -115,8 +191,14 @@
                   {
                     "type": "paragraph",
                     "position": {
-                      "start": { "line": 14, "column": 1 },
-                      "end": { "line": 14, "column": 1 }
+                      "start": {
+                        "line": 14,
+                        "column": 1
+                      },
+                      "end": {
+                        "line": 14,
+                        "column": 1
+                      }
                     },
                     "children": [
                       {
@@ -127,19 +209,37 @@
                         "html_id": "fig-b",
                         "enumerator": "2",
                         "children": [
-                          { "type": "text", "value": "Figure ", "key": "HQOXFkFcVg" },
-                          { "type": "text", "value": "2", "key": "gbRRoNUvXJ" },
-                          { "type": "text", "value": ":", "key": "pJ6qGnD01E" }
+                          {
+                            "type": "text",
+                            "value": "Figure\u00a0",
+                            "key": "HQOXFkFcVg"
+                          },
+                          {
+                            "type": "text",
+                            "value": "2",
+                            "key": "gbRRoNUvXJ"
+                          },
+                          {
+                            "type": "text",
+                            "value": ":",
+                            "key": "pJ6qGnD01E"
+                          }
                         ],
-                        "template": "Figure %s:",
+                        "template": "Figure\u00a0%s:",
                         "key": "HDHwSy3fR6"
                       },
                       {
                         "type": "text",
                         "value": "I would like this to be figure 2",
                         "position": {
-                          "start": { "line": 14, "column": 1 },
-                          "end": { "line": 14, "column": 1 }
+                          "start": {
+                            "line": 14,
+                            "column": 1
+                          },
+                          "end": {
+                            "line": 14,
+                            "column": 1
+                          }
                         },
                         "key": "ewMhomSUNb"
                       }
@@ -162,5 +262,10 @@
     ],
     "key": "cufAl9MGQT"
   },
-  "references": { "cite": { "order": [], "data": {} } }
+  "references": {
+    "cite": {
+      "order": [],
+      "data": {}
+    }
+  }
 }
