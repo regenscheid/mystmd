@@ -12,6 +12,11 @@
 \usepackage{enumitem}
 \setlist[itemize]{noitemsep, topsep=0pt}
 
+\providecommand{\mystmdprintglossary}{%
+  \glsaddallunused[main]%
+  \renewcommand*{\glossarysection}[2][]{}%
+  \printglossary[type=main,nonumberlist]%
+}
 \usepackage{glossaries}
 \makeglossaries
 
@@ -68,12 +73,9 @@
 % \include{preface.tex}
 % \include{acknowledgements.tex}
 
-You can use \gls{term-myst} to create glossaries.
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%  acronyms & glossary  %%%%%%%%%%%%%
-\printglossaries
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\mystmdprintglossary
 
+You can use \gls{term-myst} to create glossaries.
 
 
 
