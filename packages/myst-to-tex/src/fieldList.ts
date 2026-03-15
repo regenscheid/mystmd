@@ -14,7 +14,7 @@ function escapeFieldName(name: string): string {
 
 export const fieldListHandler: Handler = (node, state) => {
   state.data.hasFieldList = true;
-  state.usePackages('tcolorbox', 'tabularx');
+  state.usePackages('tcolorbox');
   const title = node.title ?? '';
   state.write(`\\begin{fieldlist}{${title}}\n`);
   state.renderChildren(node);
@@ -46,7 +46,8 @@ export const fieldHandler: Handler = (node, state) => {
 export const FIELD_LIST_PREAMBLE = `%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % field-list environment (mystmd)
 % Templates may override by defining 'fieldlist' or '\\fielditem' before this.
-\\tcbuselibrary{breakable,skins}
+\\AtBeginDocument{\\tcbuselibrary{breakable,skins}}
+\\makeatletter
 \\@ifundefined{fieldlist}{%
   \\newlength{\\fieldlistlabelsep}%
   \\setlength{\\fieldlistlabelsep}{1.5em}%
@@ -84,4 +85,5 @@ export const FIELD_LIST_PREAMBLE = `%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
   }%
 }{}%
 \\providecommand{\\fielditem}[2]{}%
+\\makeatother
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%`;

@@ -96,12 +96,14 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
     // Templates can override with \renewenvironment before \begin{document}.
     // \@ifundefined ensures we don't clobber a template's pre-existing definition.
     const lines = [
+      '\\makeatletter',
       '\\@ifundefined{mystmdtable}{%',
       '  \\newenvironment{mystmdtable}[2]{\\begin{tabular*}{#1}{@{\\extracolsep{\\fill}}#2}}{\\end{tabular*}}%',
       '}{}%',
       '\\@ifundefined{mystmdlongtable}{%',
       '  \\newenvironment{mystmdlongtable}[1]{\\begin{longtable}{#1}}{\\end{longtable}}%',
       '}{}%',
+      '\\makeatother',
     ];
     preambleLines.push(lines.join('\n'));
   }
@@ -153,19 +155,21 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
     // calls it with content; otherwise renders content unchanged.
     // Templates can override individual variants with \renewcommand.
     const lines = [
+      '\\makeatletter',
       '\\providecommand{\\mystmdtablewrapskin}[2]{%',
       '  \\@ifundefined{mystmdtableskin@#1}{#2}{\\csname mystmdtableskin@#1\\endcsname{#2}}%',
       '}',
       '% Descriptive size names',
-      '\\providecommand{\\mystmdtableskin@text-large}[1]{{\\large #1}}',
-      '\\providecommand{\\mystmdtableskin@text-normal}[1]{{\\normalsize #1}}',
-      '\\providecommand{\\mystmdtableskin@text-small}[1]{{\\small #1}}',
-      '\\providecommand{\\mystmdtableskin@text-verysmall}[1]{{\\footnotesize #1}}',
+      '\\expandafter\\providecommand\\csname mystmdtableskin@text-large\\endcsname[1]{{\\large #1}}',
+      '\\expandafter\\providecommand\\csname mystmdtableskin@text-normal\\endcsname[1]{{\\normalsize #1}}',
+      '\\expandafter\\providecommand\\csname mystmdtableskin@text-small\\endcsname[1]{{\\small #1}}',
+      '\\expandafter\\providecommand\\csname mystmdtableskin@text-verysmall\\endcsname[1]{{\\footnotesize #1}}',
       '% Tailwind-style aliases',
-      '\\providecommand{\\mystmdtableskin@text-lg}[1]{{\\large #1}}',
-      '\\providecommand{\\mystmdtableskin@text-base}[1]{{\\normalsize #1}}',
-      '\\providecommand{\\mystmdtableskin@text-sm}[1]{{\\small #1}}',
-      '\\providecommand{\\mystmdtableskin@text-xs}[1]{{\\footnotesize #1}}',
+      '\\expandafter\\providecommand\\csname mystmdtableskin@text-lg\\endcsname[1]{{\\large #1}}',
+      '\\expandafter\\providecommand\\csname mystmdtableskin@text-base\\endcsname[1]{{\\normalsize #1}}',
+      '\\expandafter\\providecommand\\csname mystmdtableskin@text-sm\\endcsname[1]{{\\small #1}}',
+      '\\expandafter\\providecommand\\csname mystmdtableskin@text-xs\\endcsname[1]{{\\footnotesize #1}}',
+      '\\makeatother',
     ];
     preambleLines.push(lines.join('\n'));
   }
