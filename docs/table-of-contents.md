@@ -236,7 +236,7 @@ It will detect the parent header where the directive is placed, and list all _ch
 :depth: 2
 :::
 
-### Display headings on the page
+### Display all headings on the page
 
 Set `:context: page` to list the **Headings** on the current page.
 It will display all headings on the page regardless of where you call `{toc}`.
@@ -251,7 +251,22 @@ It will display all headings on the page regardless of where you call `{toc}`.
 :context: page
 :::
 
-### Display pages in the entire project
+
+### Display child pages of a page
+
+Set `:context: children` to list the **child pages** of the current page.
+This is useful for landing pages that want to show their sub-pages without listing the entire project TOC.
+
+```md
+:::{toc}
+:context: children
+:::
+```
+
+See [](#static-web-services-dropdown) for an example of this in action.
+
+
+### Display all pages in the project
 
 Set `:context: project` to list the Table of Contents for the entire project.
 It will essentially mirror the structure of `project.toc` and display the page titles across the project. It will not display the headers within each page.
@@ -280,7 +295,7 @@ For example, to display only the first two layers of headers across the entire p
 :::
 ```
 
-::::{dropdown}
+::::{dropdown} Click here to see full project toc
 :::{toc}
 :context: project
 :depth: 2
@@ -311,76 +326,8 @@ If there are duplicates, these will be enumerated with a trailing number (e.g. `
 
 ### Preserve folders in URLs
 
-By default, MyST will _remove folder information_ when creating URLs, as illustrated in the example above.
-
-To make your URL match your folder structure (so that `myfolder/myfile.md` becomes `myfolder/myfile/`), set `site.options.folders` to `true` in `myst.yml`. For example:
-
-```{code} yml
-:filename: myst.yml
-:caption: Example of setting folders to true to show nested file structure in the URL
-:linenos:
-:lineno-start: 78
-:emphasize-lines: 82
-...
-site:
-  template: book-theme
-  options:
-    folders: true
-...
-```
-
-### Slug examples
-
-The following examples show how filenames are converted to slugs:
-
-:::{list-table}
-:header-rows: 1
-:align: center
-:label: toc-slugs
-
-* - file path
-  - slug
-* - `simple-page.md`
-  - `simple-page`
-* - `multiple---dashes.md`
-  - `multiple-dashes`
-* - `12-01-remove_digits.md`
-  - `remove-digits`
-* - `approx-π-suite.md`
-  - `approx-suite`
-* - `notes-élémentaires.md`
-  - `notes-l-mentaires`
-* - `2025_12_01-dates.md`
-  - `2025-12-01-dates`
-* - `2025_12_01.md`
-  - `2025-12-01`
-* - `2025_12.md`
-  - `2025-12-1`
-* - `2025-12-01-minutes.md`
-  - `2025-12-01-minutes`
-* - `2025.md`
-  - `2025`
-* - `01.md`
-  - `01`
-:::
-
-Here is the effect of setting `site.options.folders` to `true` or `false`:
-
-:::{list-table}
-:header-rows: 1
-:align: center
-:label: toc-folders
-
-* - file path
-  - default
-  - folders=true
-* - `simple-page.md`
-  - `simple-page`
-  - `simple-page`
-* - `f1/f2/nested-file.md`
-  - `nested-file`
-  - `f1/f2/nested-file`
-:::
+By default, MyST will _remove folder information_ when creating URLs.
+To make your URL match your folder structure (so that `myfolder/myfile.md` becomes `myfolder/myfile/`), see [](#site-url-folders).
 
 (implicit-toc)=
 
