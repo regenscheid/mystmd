@@ -173,7 +173,19 @@ export const containerHandler: Handler = (node, state) => {
     if (childTableNode) {
       // Directly call the handler for the table node.
       // 'node' (the container) is passed as the parent argument.
+      const tableClasses = getClasses(node.class).sort();
+      if (tableClasses.length > 0) {
+        state.data.hasTableWrap = true;
+        for (const cls of tableClasses) {
+          state.write(`\\mystmdtablewrapskin{${cls}}{%\n`);
+        }
+      }
       state.handlers.table(childTableNode, state, node);
+      if (tableClasses.length > 0) {
+        for (let i = tableClasses.length - 1; i >= 0; i--) {
+          state.write('\n}%');
+        }
+      }
     } else {
       state.warn('Container with kind:table and multipage:true has no table child.');
       // Fallback: render all children if no specific table node is found
@@ -258,9 +270,22 @@ export const containerHandler: Handler = (node, state) => {
   state.data.nextCaptionNumbered = enumerated ?? !!localId;
   state.data.nextCaptionId = localId;
 
+  const tableClasses = node.kind === 'table' ? getClasses(node.class).sort() : [];
+  if (tableClasses.length > 0) {
+    state.data.hasTableWrap = true;
+    for (const cls of tableClasses) {
+      state.write(`\\mystmdtablewrapskin{${cls}}{%\n`);
+    }
+  }
+
   state.renderChildren(node); // Renders caption and then the content (image, table, etc.)
 
   state.trimEnd();
+  if (tableClasses.length > 0) {
+    for (let i = tableClasses.length - 1; i >= 0; i--) {
+      state.write('\n}%');
+    }
+  }
   state.data.longFigure = undefined;
   state.data.isInContainer = lastContainer;
   state.write(`\n\\end{${command}}`);

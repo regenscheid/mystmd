@@ -133,6 +133,28 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
       '\\providecommand{\\lightrule}{\\specialrule{0.25pt}{0pt}{0pt}}',
     );
   }
+  if (data.hasTableWrap) {
+    // Dispatch macro for class-based table wrappers.
+    // \mystmdtablewrapskin{class}{content}: if \mystmdtableskin@<class> is defined,
+    // calls it with content; otherwise renders content unchanged.
+    // Templates can override individual variants with \renewcommand.
+    const lines = [
+      '\\providecommand{\\mystmdtablewrapskin}[2]{%',
+      '  \\@ifundefined{mystmdtableskin@#1}{#2}{\\csname mystmdtableskin@#1\\endcsname{#2}}%',
+      '}',
+      '% Descriptive size names',
+      '\\providecommand{\\mystmdtableskin@text-large}[1]{{\\large #1}}',
+      '\\providecommand{\\mystmdtableskin@text-normal}[1]{{\\normalsize #1}}',
+      '\\providecommand{\\mystmdtableskin@text-small}[1]{{\\small #1}}',
+      '\\providecommand{\\mystmdtableskin@text-verysmall}[1]{{\\footnotesize #1}}',
+      '% Tailwind-style aliases',
+      '\\providecommand{\\mystmdtableskin@text-lg}[1]{{\\large #1}}',
+      '\\providecommand{\\mystmdtableskin@text-base}[1]{{\\normalsize #1}}',
+      '\\providecommand{\\mystmdtableskin@text-sm}[1]{{\\small #1}}',
+      '\\providecommand{\\mystmdtableskin@text-xs}[1]{{\\footnotesize #1}}',
+    ];
+    preambleLines.push(lines.join('\n'));
+  }
   if (data.hasAbbreviationList) {
     // Provide a default definition for \mystmdprintacronyms.
     // Templates can override this with \renewcommand before \begin{document}.
@@ -167,6 +189,7 @@ export function mergePreambles(
   const hasGlossary = current.hasGlossary || next.hasGlossary;
   const hasAbbreviationList = current.hasAbbreviationList || next.hasAbbreviationList;
   const hasTableRules = current.hasTableRules || next.hasTableRules;
+  const hasTableWrap = current.hasTableWrap || next.hasTableWrap;
   const hasFieldList = current.hasFieldList || next.hasFieldList;
   const bibFilename = current.bibFilename || next.bibFilename;
   const bibliography = current.bibliography || next.bibliography;
@@ -190,6 +213,7 @@ export function mergePreambles(
     hasGlossary,
     hasAbbreviationList,
     hasTableRules,
+    hasTableWrap,
     hasFieldList,
     bibFilename,
     bibliography,
