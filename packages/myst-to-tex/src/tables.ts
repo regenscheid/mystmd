@@ -204,6 +204,7 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
   // The main use is that columnProportions are now correctly normalized even if user percentages don't sum to 100.
   addIndexEntries(node, state);
   state.data.isInTable = true; // this is cleared at the end of this function
+  state.data.hasTable = true;
   if (!state.data.isInContainer) {
     state.write('\\bigskip\\noindent');
   }
@@ -241,12 +242,12 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
       // A warning could be logged here if nodeWidth is set for a longtable,
       // but for now, ignoring it is the implemented behavior.
     }
-    beginTableLine = `\\begin{longtable}{${columnSpec}}`;
-    endTableCommand = `\\end{longtable}`;
+    beginTableLine = `\\begin{mystmdlongtable}{${columnSpec}}`;
+    endTableCommand = `\\end{mystmdlongtable}`;
   } else {
-    // Standard table: use tabular*
-    state.usePackages('array'); // For @{\extracolsep{\fill}}
-    endTableCommand = `\\end{tabular*}`;
+    // Standard table: use mystmdtable (wraps tabular* by default)
+    state.usePackages('array'); // For @{\extracolsep{\fill}} used in mystmdtable definition
+    endTableCommand = `\\end{mystmdtable}`;
     let targetTableWidthLatex = '';
 
     if (nodeWidth) { // User specified a :width: for the table
@@ -271,7 +272,7 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
         targetTableWidthLatex = `\\linewidth`;
       }
     }
-    beginTableLine = `\\begin{tabular*}{${targetTableWidthLatex}}{@{\\extracolsep{\\fill}}${columnSpec}}`;
+    beginTableLine = `\\begin{mystmdtable}{${targetTableWidthLatex}}{${columnSpec}}`;
   }
 
   if (tableWrapperPrefix) {

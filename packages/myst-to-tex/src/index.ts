@@ -704,6 +704,7 @@ const plugin: Plugin<[Options?], Root, VFile> = function (opts) {
         hasBibliography: state.data.hasBibliography,
         hasGlossary: state.data.hasGlossary,
         hasAbbreviationList: state.data.hasAbbreviationList,
+        hasTable: state.data.hasTable,
         hasTableRules: state.data.hasTableRules,
         hasTableWrap: state.data.hasTableWrap,
         hasFieldList: state.data.hasFieldList,

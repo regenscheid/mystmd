@@ -91,6 +91,20 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
   if (data.hasProofs) {
     preambleLines.push(new TexProofSerializer().preamble);
   }
+  if (data.hasTable) {
+    // Named environments for mystmd tables.
+    // Templates can override with \renewenvironment before \begin{document}.
+    // \@ifundefined ensures we don't clobber a template's pre-existing definition.
+    const lines = [
+      '\\@ifundefined{mystmdtable}{%',
+      '  \\newenvironment{mystmdtable}[2]{\\begin{tabular*}{#1}{@{\\extracolsep{\\fill}}#2}}{\\end{tabular*}}%',
+      '}{}%',
+      '\\@ifundefined{mystmdlongtable}{%',
+      '  \\newenvironment{mystmdlongtable}[1]{\\begin{longtable}{#1}}{\\end{longtable}}%',
+      '}{}%',
+    ];
+    preambleLines.push(lines.join('\n'));
+  }
   if (data.hasFieldList) {
     preambleLines.push(FIELD_LIST_PREAMBLE);
   }
@@ -188,6 +202,7 @@ export function mergePreambles(
   const hasBibliography = current.hasBibliography || next.hasBibliography;
   const hasGlossary = current.hasGlossary || next.hasGlossary;
   const hasAbbreviationList = current.hasAbbreviationList || next.hasAbbreviationList;
+  const hasTable = current.hasTable || next.hasTable;
   const hasTableRules = current.hasTableRules || next.hasTableRules;
   const hasTableWrap = current.hasTableWrap || next.hasTableWrap;
   const hasFieldList = current.hasFieldList || next.hasFieldList;
@@ -212,6 +227,7 @@ export function mergePreambles(
     hasBibliography,
     hasGlossary,
     hasAbbreviationList,
+    hasTable,
     hasTableRules,
     hasTableWrap,
     hasFieldList,
