@@ -44,7 +44,7 @@ export type Underline = Parent & { type: 'underline' };
 
 export type Field = Parent & {
   type: 'field';
-  field_name: string;
+  field_name: Node[];
 };
 
 export type FieldList = Parent & {

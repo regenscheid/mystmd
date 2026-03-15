@@ -1,17 +1,5 @@
 import type { Handler } from './types.js';
 
-/**
- * Escape a field name string for safe use inside LaTeX macro arguments.
- * Handles the most common special characters.
- */
-function escapeFieldName(name: string): string {
-  return name
-    .replace(/\\/g, '\\textbackslash{}')
-    .replace(/[%$&#^_{}~]/g, (c) => `\\${c}`)
-    .replace(/</g, '\\textless{}')
-    .replace(/>/g, '\\textgreater{}');
-}
-
 export const fieldListHandler: Handler = (node, state) => {
   state.data.hasFieldList = true;
   state.usePackages('tcolorbox');
@@ -23,8 +11,9 @@ export const fieldListHandler: Handler = (node, state) => {
 };
 
 export const fieldHandler: Handler = (node, state) => {
-  const escaped = escapeFieldName(node.field_name ?? '');
-  state.write(`\\fielditem{${escaped}}{`);
+  state.write('\\fielditem{');
+  state.renderChildren({ children: node.field_name ?? [] }, true);
+  state.write('}{');
   state.renderChildren(node, true);
   state.trimEnd();
   state.write('}\n');

@@ -176,7 +176,7 @@ const fieldList: Handler = (h, node) => {
 
 const field: Handler = (h, node) =>
   h(node, 'div', { class: 'field-list-row' }, [
-    h(node, 'div', { class: 'field-list-label' }, [u('text', node.field_name ?? '')]),
+    h(node, 'div', { class: 'field-list-label' }, all(h, { ...node, children: node.field_name ?? [] })),
     h(node, 'div', { class: 'field-list-value' }, all(h, node)),
   ]);
 

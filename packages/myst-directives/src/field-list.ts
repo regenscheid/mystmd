@@ -136,11 +136,19 @@ export const fieldListDirective: DirectiveSpec = {
       const parsed = ctx.parseMyst(rawValue, raw.startLine);
       const children = (parsed.children ?? []) as GenericNode[];
 
+      // Parse the field name as inline MyST to support subscripts, superscripts, math, etc.
+      const labelParsed = ctx.parseMyst(raw.field_name, raw.startLine);
+      const firstBlock = labelParsed.children?.[0] as GenericNode | undefined;
+      const label: GenericNode[] =
+        firstBlock?.type === 'paragraph' && firstBlock.children
+          ? (firstBlock.children as GenericNode[])
+          : ((labelParsed.children as GenericNode[]) ?? []);
+
       return {
         type: 'field',
-        field_name: raw.field_name,
+        field_name: label,
         children,
-      } as GenericNode;
+      } as unknown as GenericNode;
     });
 
     return [
