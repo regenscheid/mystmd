@@ -165,6 +165,21 @@ const myst: Handler = (h, node) => h(node, 'div', { class: 'margin' });
 const output: Handler = (h, node) => h(node, 'div', { class: 'output' });
 const keyboard: Handler = (h, node) => h(node, 'kbd', all(h, node));
 
+const fieldList: Handler = (h, node) => {
+  const children: any[] = [];
+  if (node.title) {
+    children.push(h(node, 'div', { class: 'field-list-title' }, [u('text', node.title)]));
+  }
+  children.push(h(node, 'div', { class: 'field-list-grid' }, all(h, node)));
+  return h(node, 'div', { class: 'field-list' }, children);
+};
+
+const field: Handler = (h, node) =>
+  h(node, 'div', { class: 'field-list-row' }, [
+    h(node, 'div', { class: 'field-list-label' }, [u('text', node.field_name ?? '')]),
+    h(node, 'div', { class: 'field-list-value' }, all(h, node)),
+  ]);
+
 export const mystToHast: Plugin<[Options?], string, GenericParent> =
   (opts) => (tree: GenericParent) => {
     return toHast(tree as any, {
@@ -207,6 +222,8 @@ export const mystToHast: Plugin<[Options?], string, GenericParent> =
         myst,
         output,
         keyboard,
+        fieldList,
+        field,
         ...opts?.handlers,
       },
     });

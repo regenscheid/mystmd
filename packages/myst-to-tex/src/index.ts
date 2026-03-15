@@ -19,6 +19,7 @@ import { selectAll } from 'unist-util-select';
 import type { FootnoteDefinition, Code, Heading } from 'myst-spec-ext';
 import { transformLegends } from './legends.js';
 import { proofHandler } from './proof.js';
+import { fieldListHandler, fieldHandler } from './fieldList.js';
 
 export * from './types.js';
 export * from './preamble.js';
@@ -448,6 +449,8 @@ const handlers: Record<string, Handler> = {
   },
   container: containerHandler,
   proof: proofHandler,
+  fieldList: fieldListHandler,
+  field: fieldHandler,
   caption: captionHandler,
   captionNumber: () => undefined,
   crossReference(node, state, parent) {
@@ -702,6 +705,7 @@ const plugin: Plugin<[Options?], Root, VFile> = function (opts) {
         hasGlossary: state.data.hasGlossary,
         hasAbbreviationList: state.data.hasAbbreviationList,
         hasTableRules: state.data.hasTableRules,
+        hasFieldList: state.data.hasFieldList,
         bibFilename: opts?.bibFilename,
         bibliography: opts?.bibliography,
         printGlossaries: opts?.printGlossaries,

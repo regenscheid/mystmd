@@ -41,6 +41,18 @@ type Target = {
 
 export type Delete = Parent & { type: 'delete' };
 export type Underline = Parent & { type: 'underline' };
+
+export type Field = Parent & {
+  type: 'field';
+  field_name: string;
+};
+
+export type FieldList = Parent & {
+  type: 'fieldList';
+  title?: string;
+  children: Field[];
+};
+
 export type Smallcaps = Parent & { type: 'smallcaps' };
 export type DefinitionTerm = Parent & { type: 'definitionTerm' };
 export type DefinitionDescription = Parent & { type: 'definitionDescription' };

@@ -1,4 +1,5 @@
 import { admonitionDirective } from './admonition.js';
+import { fieldListDirective } from './field-list.js';
 import { bibliographyDirective } from './bibliography.js';
 import { codeDirective, codeCellDirective } from './code.js';
 import { dropdownDirective } from './dropdown.js';
@@ -23,6 +24,7 @@ import { widgetDirective } from './anywidget.js';
 
 export const defaultDirectives = [
   admonitionDirective,
+  fieldListDirective,
   bibliographyDirective,
   csvTableDirective,
   codeDirective,
@@ -55,6 +57,7 @@ export const defaultDirectives = [
 
 export * from './utils.js';
 export { admonitionDirective } from './admonition.js';
+export { fieldListDirective } from './field-list.js';
 export { bibliographyDirective } from './bibliography.js';
 export { codeDirective } from './code.js';
 export { dropdownDirective } from './dropdown.js';
