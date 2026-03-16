@@ -129,7 +129,11 @@ export const tableDirective: DirectiveSpec = {
     };
     addCommonDirectiveOptions(data, container);
     if (data.options?.width) {
-      (container as any).width = stripQuotes(data.options.width as string);
+      const widthValue = stripQuotes(data.options.width as string);
+      (container as any).width = widthValue;
+      // Also set on the table node so renderNodeToLatex can read it directly
+      const tableNode = children.find((node) => node.type === 'table');
+      if (tableNode) (tableNode as any).width = widthValue;
     }
     if (data.options?.multipage) {
       (container as any).multipage = data.options.multipage as boolean;

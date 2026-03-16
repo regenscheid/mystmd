@@ -132,10 +132,6 @@ export function getColumnWidths(node: Table) {
     if (columnAlignments.some((a) => a != null)) break;
   }
 
-  const columnSpec = columnProportions
-    .map((w: number, i: number) => renderPColumn(w, columnAlignments[i]))
-    .join('');
-
   let calculatedTotalUserSpecifiedProportion = 1.0;
   if (isPercentageMode) {
     // `widths` here is the array of percentage numbers (e.g., [30, 70] or [30, 30])
@@ -158,8 +154,6 @@ export function getColumnWidths(node: Table) {
     columnProportions,
     columnAlignments,
     totalUserSpecifiedProportion: calculatedTotalUserSpecifiedProportion,
-
-    columnSpec,
     numColumns,
   };
 }
@@ -202,7 +196,7 @@ function renderTableCell(
  */
 export function renderNodeToLatex(node: Table, state: ITexSerializer) {
   state.usePackages('booktabs');
-  const { columnProportions, columnAlignments, totalUserSpecifiedProportion, columnSpec, numColumns } =
+  const { columnProportions, columnAlignments, totalUserSpecifiedProportion, numColumns } =
     getColumnWidths(node);
   if (!numColumns) {
     throw new Error('invalid table format, no columns');
@@ -211,9 +205,6 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
   if (columnAlignments.some((a) => a === 'center' || a === 'right')) {
     state.usePackages('array');
   }
-  // TODO: Use totalUserSpecifiedProportion to influence table width if nodeWidth is not set
-  // For now, it's calculated but not directly used in this function.
-  // The main use is that columnProportions are now correctly normalized even if user percentages don't sum to 100.
   addIndexEntries(node, state);
   state.data.isInTable = true; // this is cleared at the end of this function
   if (!state.data.isInContainer) {
@@ -243,42 +234,46 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
   }
 
   let tableWrapperPrefix = '';
-  let tableWrapperSuffix = '';
   let beginTableLine = '';
   let endTableCommand = '';
 
   if (shouldUseLongTable) {
+    // Longtable: nodeWidth is ignored; columns are sized relative to \linewidth.
+    const columnSpec = columnProportions
+      .map((w, i) => renderPColumn(w, columnAlignments[i]))
+      .join('');
     state.data.hasTable = true;
     state.usePackages('longtable');
-    // The table-level 'width' option (nodeWidth) is currently ignored for longtable environments.
-    // Standard longtable does not support a direct width argument like tabular*,
-    // and wrapping with minipage prevents page breaks, defeating longtable's purpose.
-    // The width of the longtable will be determined by its column specifications
-    // relative to the ambient \linewidth.
-    if (nodeWidth) {
-      // This block was previously where minipage wrappers were set for longtable.
-      // It's now a no-op for longtable regarding width, as explained above.
-      // A warning could be logged here if nodeWidth is set for a longtable,
-      // but for now, ignoring it is the implemented behavior.
-    }
     beginTableLine = `\\begin{mystmdlongtable}{${columnSpec}}`;
     endTableCommand = `\\end{mystmdlongtable}`;
   } else {
     // Compute target table width
     let targetTableWidthLatex = '\\linewidth';
+    let tableWidthFactor = 1.0; // fraction of \linewidth; used to scale column widths
     if (nodeWidth) {
       if (nodeWidth.endsWith('%')) {
         const percentageValue = parseFloat(nodeWidth.substring(0, nodeWidth.length - 1));
-        targetTableWidthLatex = !isNaN(percentageValue)
-          ? `${(percentageValue / 100).toFixed(3)}\\linewidth`
-          : nodeWidth;
+        if (!isNaN(percentageValue)) {
+          tableWidthFactor = percentageValue / 100;
+          targetTableWidthLatex = `${tableWidthFactor.toFixed(3)}\\linewidth`;
+        } else {
+          targetTableWidthLatex = nodeWidth;
+        }
       } else {
         targetTableWidthLatex = nodeWidth;
+        // nodeWidth is an absolute length (e.g. '10cm'); can't derive a \linewidth factor
       }
     } else if (!useAutofit && totalUserSpecifiedProportion > 0 && totalUserSpecifiedProportion < 1.0) {
-      // For standard tables, scale to column proportions if less than full width
-      targetTableWidthLatex = `${totalUserSpecifiedProportion.toFixed(3)}\\linewidth`;
+      // No explicit :width:, but :widths: sum to less than 100% — shrink table accordingly
+      tableWidthFactor = totalUserSpecifiedProportion;
+      targetTableWidthLatex = `${tableWidthFactor.toFixed(3)}\\linewidth`;
     }
+
+    // Column widths are fractions of the table width, not of \linewidth directly.
+    // Multiply each proportion by tableWidthFactor so p{...} dimensions are correct.
+    const columnSpec = columnProportions
+      .map((w, i) => renderPColumn(w * tableWidthFactor, columnAlignments[i]))
+      .join('');
 
     if (useAutofit) {
       // Autofit path: tabulary with L/C/R column types

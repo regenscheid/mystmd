@@ -278,6 +278,15 @@ export const containerHandler: Handler = (node, state) => {
     }
   }
 
+  // For {table} directive, :width: is stored on the container node; propagate it to the
+  // child table node so renderNodeToLatex can compute column widths relative to table width.
+  if ((node as any).width) {
+    const tableChild = node.children?.find((c: GenericNode) => c.type === 'table');
+    if (tableChild && !(tableChild as any).width) {
+      (tableChild as any).width = (node as any).width;
+    }
+  }
+
   state.renderChildren(node); // Renders caption and then the content (image, table, etc.)
 
   state.trimEnd();
