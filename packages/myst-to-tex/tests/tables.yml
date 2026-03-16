@@ -27,12 +27,12 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: bam}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
       \toprule
       foo & bar & zoo \\
       baz & bim & bam \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: Percentage widths that do not sum to 100% (normalization)
@@ -62,12 +62,12 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: F}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{0.900\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.333\linewidth-2\tabcolsep}p{\dimexpr 0.333\linewidth-2\tabcolsep}p{\dimexpr 0.333\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{0.900\linewidth}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}}
       \toprule
       A & B & C \\
       D & E & F \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: Single column with 100% width
@@ -87,12 +87,12 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: Content}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       FullWidth \\
       Content \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: Table with no explicit widths (fallback to equal distribution)
@@ -115,12 +115,12 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: d2}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \toprule
       c1 & c2 \\
       d1 & d2 \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: Numerical column widths (treated as percentages)
@@ -146,12 +146,12 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: DataB}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.700\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.700\linewidth-2\tabcolsep}}
       \toprule
       Col1 & Col2 \\
       DataA & DataB \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: Table-level width (percentage)
@@ -175,12 +175,12 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: Delta}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{0.800\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{0.800\linewidth}{p{\dimexpr 0.400\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
       \toprule
       Alpha & Beta \\
       Gamma & Delta \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: Table-level width (absolute LaTeX length)
@@ -200,11 +200,11 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: Value}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{10cm}{@{\extracolsep{\fill}}p{\dimexpr 0.600\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{10cm}{p{\dimexpr 0.600\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
       \toprule
       Item & Value \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: Multipage option (longtable)
@@ -228,12 +228,12 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: DataY}]}]
     latex: |-
       \bigskip\noindent
-      \begin{longtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdlongtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \toprule
       Entry1 & Entry2 \\
       DataX & DataY \\
       \bottomrule
-      \end{longtable}
+      \end{mystmdlongtable}
 
       \bigskip
   - title: "Multipage option with table-level width (width ignored for longtable)" # Updated and quoted
@@ -254,11 +254,11 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: Two}]}]
     latex: |-
       \bigskip\noindent
-      \begin{longtable}{p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.750\linewidth-2\tabcolsep}}
+      \begin{mystmdlongtable}{p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.750\linewidth-2\tabcolsep}}
       \toprule
       One & Two \\
       \bottomrule
-      \end{longtable}
+      \end{mystmdlongtable}
 
       \bigskip
   - title: Multipage option with header rows (longtable with headers)
@@ -290,7 +290,7 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: Data 2B}]}]
     latex: |-
       \bigskip\noindent
-      \begin{longtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdlongtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \toprule
       Header A & Header B \\
       \midrule
@@ -303,7 +303,7 @@ cases:
       Data 1A & Data 1B \\
       Data 2A & Data 2B \\
       \bottomrule
-      \end{longtable}
+      \end{mystmdlongtable}
 
       \bigskip
   - title: "Explicitly multipage: false, with width (should be tabular*)"
@@ -322,11 +322,11 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: Y}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{0.700\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{0.700\linewidth}{p{\dimexpr 0.350\linewidth-2\tabcolsep}p{\dimexpr 0.350\linewidth-2\tabcolsep}}
       \toprule
       X & Y \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: ":widths: numbers sum < 100%, no table :width:"
@@ -351,12 +351,12 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: R2C2}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{0.600\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{0.600\linewidth}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}}
       \toprule
       C1 & C2 \\
       R2C1 & R2C2 \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: ":widths: numbers sum > 100%, no table :width:"
@@ -375,11 +375,11 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: D2}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \toprule
       D1 & D2 \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: ":widths: explicit percentages sum < 100%, no table :width:"
@@ -398,11 +398,11 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: F2}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{0.500\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.600\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{0.500\linewidth}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.200\linewidth-2\tabcolsep}}
       \toprule
       F1 & F2 \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
   - title: "Non-floating longtable with caption and label"
@@ -442,7 +442,7 @@ cases:
                     - type: tableCell
                       children: [{type: paragraph, children: [{type: text, value: "Data 2B"}]}]
     latex: |-
-      \begin{longtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdlongtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \caption{This is a long table caption.}\label{fig:my-long-table} \\
       \toprule
       Header 1 & Header 2 \\
@@ -456,7 +456,7 @@ cases:
       Data 1A & Data 1B \\
       Data 2A & Data 2B \\
       \bottomrule
-      \end{longtable}
+      \end{mystmdlongtable}
 
   - title: "Floated table (container with multipage:false) with caption and label"
     mdast:
@@ -482,11 +482,11 @@ cases:
       \begin{table}[!htbp]
       \centering
       \caption{This is a floated table.}\label{fig:my-floated-table}
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       Content \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
       \end{table}
 
   - title: "list-table with multipage on inner table node (not container)"
@@ -520,7 +520,7 @@ cases:
                     - type: tableCell
                       children: [{type: paragraph, children: [{type: text, value: "R1B"}]}]
     latex: |-
-      \begin{longtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdlongtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \caption{A list-table longtable.}\label{tbl:list-long} \\
       \toprule
       Col A & Col B \\
@@ -533,7 +533,7 @@ cases:
       \endhead
       R1A & R1B \\
       \bottomrule
-      \end{longtable}
+      \end{mystmdlongtable}
 
   - title: "Float option: false (pinned with [H])"
     mdast:
@@ -559,11 +559,11 @@ cases:
       \begin{table}[H]
       \centering
       \caption{Pinned table.}\label{tbl:pinned}
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       A \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
       \end{table}
 
   - title: "Float option: true (default !htbp)"
@@ -583,11 +583,11 @@ cases:
     latex: |-
       \begin{table}[!htbp]
       \centering
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       B \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
       \end{table}
 
   - title: "Float option: here top (produces [!ht] with default relaxed)"
@@ -607,11 +607,11 @@ cases:
     latex: |-
       \begin{table}[!ht]
       \centering
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       C \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
       \end{table}
 
   - title: "Float option with float-strict false: here top bottom (produces [!htb])"
@@ -632,11 +632,11 @@ cases:
     latex: |-
       \begin{table}[!htb]
       \centering
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       D \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
       \end{table}
 
   - title: "Float option: top-bottom shorthand (produces [!tb] with default relaxed)"
@@ -656,11 +656,11 @@ cases:
     latex: |-
       \begin{table}[!tb]
       \centering
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       E \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
       \end{table}
 
   - title: "Float-strict true removes ! modifier (produces [htbp])"
@@ -680,11 +680,11 @@ cases:
     latex: |-
       \begin{table}[htbp]
       \centering
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       F \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
       \end{table}
 
   - title: "Table with ruleAfter on a body row (lightrule)"
@@ -716,7 +716,7 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: "R2B"}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \toprule
       Col A & Col B \\
       \midrule
@@ -724,7 +724,7 @@ cases:
       \lightrule
       R2A & R2B \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
 
@@ -754,7 +754,7 @@ cases:
                   children: [{type: paragraph, children: [{type: text, value: "D"}]}]
     latex: |-
       \bigskip\noindent
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       A \\
       \lightrule
@@ -763,6 +763,6 @@ cases:
       \lightrule
       D \\
       \bottomrule
-      \end{tabular*}
+      \end{mystmdtable}
 
       \bigskip
