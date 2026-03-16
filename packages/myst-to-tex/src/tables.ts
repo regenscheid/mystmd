@@ -7,6 +7,17 @@ export const TOTAL_TABLE_WIDTH = 886;
 
 type TableCell = SpecTableCell & { colspan?: number; width?: number | string };
 
+export function renderAutoFitColumn(align?: 'left' | 'center' | 'right'): string {
+  switch (align) {
+    case 'center':
+      return 'C';
+    case 'right':
+      return 'R';
+    default:
+      return 'L';
+  }
+}
+
 export function renderPColumn(width: number, align?: 'left' | 'center' | 'right') {
   const dimExpr =
     width === 1
@@ -147,6 +158,7 @@ export function getColumnWidths(node: Table) {
     columnProportions,
     columnAlignments,
     totalUserSpecifiedProportion: calculatedTotalUserSpecifiedProportion,
+
     columnSpec,
     numColumns,
   };
@@ -204,7 +216,6 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
   // The main use is that columnProportions are now correctly normalized even if user percentages don't sum to 100.
   addIndexEntries(node, state);
   state.data.isInTable = true; // this is cleared at the end of this function
-  state.data.hasTable = true;
   if (!state.data.isInContainer) {
     state.write('\\bigskip\\noindent');
   }
@@ -212,6 +223,7 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
 
   const nodeWidth = (node as any).width as string | undefined;
   const nodeMultipage = (node as any).multipage as boolean | undefined;
+  const nodeAutofit = (node as any).autofit as boolean | undefined;
 
   let shouldUseLongTable = false;
   if (state.data.isCapturingForLongTable) { // Check if containerHandler initiated a non-floating longtable
@@ -224,12 +236,19 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
     shouldUseLongTable = state.data.longFigure ?? false;
   }
 
+  // tabulary is incompatible with longtable; warn and fall back to longtable
+  const useAutofit = nodeAutofit && !shouldUseLongTable;
+  if (nodeAutofit && shouldUseLongTable) {
+    state.warn('autofit is not supported with multipage (longtable); ignoring autofit', node);
+  }
+
   let tableWrapperPrefix = '';
   let tableWrapperSuffix = '';
   let beginTableLine = '';
   let endTableCommand = '';
 
   if (shouldUseLongTable) {
+    state.data.hasTable = true;
     state.usePackages('longtable');
     // The table-level 'width' option (nodeWidth) is currently ignored for longtable environments.
     // Standard longtable does not support a direct width argument like tabular*,
@@ -245,34 +264,37 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
     beginTableLine = `\\begin{mystmdlongtable}{${columnSpec}}`;
     endTableCommand = `\\end{mystmdlongtable}`;
   } else {
-    // Standard table: use mystmdtable (wraps tabular* by default)
-    state.usePackages('array'); // For @{\extracolsep{\fill}} used in mystmdtable definition
-    endTableCommand = `\\end{mystmdtable}`;
-    let targetTableWidthLatex = '';
-
-    if (nodeWidth) { // User specified a :width: for the table
+    // Compute target table width
+    let targetTableWidthLatex = '\\linewidth';
+    if (nodeWidth) {
       if (nodeWidth.endsWith('%')) {
         const percentageValue = parseFloat(nodeWidth.substring(0, nodeWidth.length - 1));
-        if (!isNaN(percentageValue)) {
-          targetTableWidthLatex = `${(percentageValue / 100).toFixed(3)}\\linewidth`;
-        } else {
-          // Malformed percentage, use as is (might be a literal string intended for LaTeX)
-          targetTableWidthLatex = nodeWidth;
-        }
+        targetTableWidthLatex = !isNaN(percentageValue)
+          ? `${(percentageValue / 100).toFixed(3)}\\linewidth`
+          : nodeWidth;
       } else {
-        // Absolute length like "10cm" or other LaTeX string
         targetTableWidthLatex = nodeWidth;
       }
-    } else { // No table-level :width:. Base width on sum of column percentages.
-      if (totalUserSpecifiedProportion > 0 && totalUserSpecifiedProportion < 1.0) {
-        // User columns sum to less than 100%, table takes that width
-        targetTableWidthLatex = `${totalUserSpecifiedProportion.toFixed(3)}\\linewidth`;
-      } else {
-        // Columns sum to 100% or more, or were not percentage based; table takes full line width
-        targetTableWidthLatex = `\\linewidth`;
-      }
+    } else if (!useAutofit && totalUserSpecifiedProportion > 0 && totalUserSpecifiedProportion < 1.0) {
+      // For standard tables, scale to column proportions if less than full width
+      targetTableWidthLatex = `${totalUserSpecifiedProportion.toFixed(3)}\\linewidth`;
     }
-    beginTableLine = `\\begin{mystmdtable}{${targetTableWidthLatex}}{${columnSpec}}`;
+
+    if (useAutofit) {
+      // Autofit path: tabulary with L/C/R column types
+      state.usePackages('tabulary');
+      state.data.hasTableAutofit = true;
+      const autoFitSpec = columnAlignments.map((a) => renderAutoFitColumn(a)).join('') ||
+        'L'.repeat(numColumns);
+      beginTableLine = `\\begin{mystmdtableautofit}{${targetTableWidthLatex}}{${autoFitSpec}}`;
+      endTableCommand = `\\end{mystmdtableautofit}`;
+    } else {
+      // Standard table: use mystmdtable (wraps tabular* by default)
+      state.data.hasTable = true;
+      state.usePackages('array'); // For @{\extracolsep{\fill}} used in mystmdtable definition
+      beginTableLine = `\\begin{mystmdtable}{${targetTableWidthLatex}}{${columnSpec}}`;
+      endTableCommand = `\\end{mystmdtable}`;
+    }
   }
 
   if (tableWrapperPrefix) {

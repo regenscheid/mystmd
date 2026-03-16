@@ -85,6 +85,10 @@ export const tableDirective: DirectiveSpec = {
       type: Boolean,
       doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
     },
+    autofit: {
+      type: Boolean,
+      doc: 'If true, use tabulary to auto-size columns to content. Mutually exclusive with :widths:.',
+    },
     float: {
       type: String,
       doc: `Controls the LaTeX float placement of the table. Accepted values:
@@ -129,6 +133,12 @@ export const tableDirective: DirectiveSpec = {
     }
     if (data.options?.multipage) {
       (container as any).multipage = data.options.multipage as boolean;
+    }
+    if (data.options?.autofit) {
+      const tableNode = children.find((node) => node.type === 'table');
+      if (tableNode) {
+        (tableNode as any).autofit = true;
+      }
     }
     if (data.options?.float !== undefined) {
       (container as any).float = data.options.float as string;
@@ -193,6 +203,10 @@ export const listTableDirective: DirectiveSpec = {
     multipage: {
       type: Boolean,
       doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
+    },
+    autofit: {
+      type: Boolean,
+      doc: 'If true, use tabulary to auto-size columns to content. Mutually exclusive with :widths:.',
     },
     float: {
       type: String,
@@ -260,6 +274,7 @@ export const listTableDirective: DirectiveSpec = {
       align: data.options?.align,
       width: data.options?.width ? stripQuotes(data.options.width as string) : undefined,
       multipage: data.options?.multipage as boolean | undefined,
+      autofit: data.options?.autofit as boolean | undefined,
       children: topListChildren.map((topListItem) => {
         const nestedListChildren = topListItem.children?.[0]?.children || [];
         const row = {
@@ -396,6 +411,10 @@ export const csvTableDirective: DirectiveSpec = {
       type: Boolean,
       doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
     },
+    autofit: {
+      type: Boolean,
+      doc: 'If true, use tabulary to auto-size columns to content. Mutually exclusive with :widths:.',
+    },
     float: {
       type: String,
       doc: `Controls the LaTeX float placement of the table. Accepted values:
@@ -485,6 +504,7 @@ export const csvTableDirective: DirectiveSpec = {
       align: data.options?.align,
       width: data.options?.width ? stripQuotes(data.options.width as string) : undefined,
       multipage: data.options?.multipage as boolean | undefined,
+      autofit: data.options?.autofit as boolean | undefined,
       children: rows,
     };
 
