@@ -383,6 +383,10 @@ export class ReferenceState implements IReferenceStateResolver {
     const numberNode = !hidden && shouldEnumerateNode(node, kind, this.numbering, this.offset);
     if (numberNode) {
       this.incrementCount(node, kind as TargetKind);
+    } else if (node.enumerated == null) {
+      // Explicitly mark as not enumerated so renderers (e.g. myst-to-tex) can
+      // choose unnumbered forms (equation* vs equation, caption* vs caption).
+      node.enumerated = false;
     }
     if (!(node as any).html_id) {
       (node as any).html_id = createHtmlId(node.identifier);
