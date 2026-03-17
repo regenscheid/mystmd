@@ -9,30 +9,62 @@ cases:
             - type: tableRow
               children:
                 - type: tableCell
-                  width: "30%" # Note: width is a string
-                  children: [{type: paragraph, children: [{type: text, value: foo}]}]
+                  width: 30%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: foo
                 - type: tableCell
-                  width: "30%"
-                  children: [{type: paragraph, children: [{type: text, value: bar}]}]
+                  width: 30%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: bar
                 - type: tableCell
-                  width: "40%"
-                  children: [{type: paragraph, children: [{type: text, value: zoo}]}]
+                  width: 40%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: zoo
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: baz}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: baz
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: bim}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: bim
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: bam}]}]
-    latex: |-
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: bam
+    latex: >-
       \bigskip\noindent
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
+
+      \begin{mystmdtable}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr
+      0.400\linewidth-2\tabcolsep}}
+
       \toprule
+
       foo & bar & zoo \\
+
       baz & bim & bam \\
+
       \bottomrule
+
       \end{mystmdtable}
+
 
       \bigskip
   - title: Percentage widths that do not sum to 100% (normalization)
@@ -44,30 +76,62 @@ cases:
             - type: tableRow
               children:
                 - type: tableCell
-                  width: "30%"
-                  children: [{type: paragraph, children: [{type: text, value: A}]}]
+                  width: 30%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: A
                 - type: tableCell
-                  width: "30%"
-                  children: [{type: paragraph, children: [{type: text, value: B}]}]
+                  width: 30%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: B
                 - type: tableCell
-                  width: "30%"
-                  children: [{type: paragraph, children: [{type: text, value: C}]}]
+                  width: 30%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: C
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: D}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: D
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: E}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: E
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: F}]}]
-    latex: |-
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: F
+    latex: >-
       \bigskip\noindent
-      \begin{mystmdtable}{0.900\linewidth}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}}
+
+      \begin{mystmdtable}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr
+      0.300\linewidth-2\tabcolsep}}
+
       \toprule
+
       A & B & C \\
+
       D & E & F \\
+
       \bottomrule
+
       \end{mystmdtable}
+
 
       \bigskip
   - title: Single column with 100% width
@@ -79,15 +143,23 @@ cases:
             - type: tableRow
               children:
                 - type: tableCell
-                  width: "100%"
-                  children: [{type: paragraph, children: [{type: text, value: FullWidth}]}]
+                  width: 100%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: FullWidth
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Content}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Content
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       FullWidth \\
       Content \\
@@ -104,18 +176,34 @@ cases:
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: c1}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: c1
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: c2}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: c2
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: d1}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: d1
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: d2}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: d2
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \toprule
       c1 & c2 \\
       d1 & d2 \\
@@ -127,26 +215,41 @@ cases:
     mdast:
       type: root
       children:
-        - type: table # Simulating output from a directive
-          # No specific overall table width, no multipage
+        - type: table
           children:
             - type: tableRow
               children:
                 - type: tableCell
-                  width: 30 # Numerical, interpreted as 30%
-                  children: [{type: paragraph, children: [{type: text, value: Col1}]}]
+                  width: 30
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Col1
                 - type: tableCell
-                  width: 70 # Numerical, interpreted as 70%
-                  children: [{type: paragraph, children: [{type: text, value: Col2}]}]
+                  width: 70
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Col2
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: DataA}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: DataA
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: DataB}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: DataB
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.700\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.700\linewidth-2\tabcolsep}}
       \toprule
       Col1 & Col2 \\
       DataA & DataB \\
@@ -158,24 +261,40 @@ cases:
     mdast:
       type: root
       children:
-        - type: table # Simulating output from a directive that added .width
-          width: "80%" # Overall table width
+        - type: table
+          width: 80%
           children:
             - type: tableRow
               children:
-                - type: tableCell # No individual col widths, should be distributed
-                  children: [{type: paragraph, children: [{type: text, value: Alpha}]}]
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Beta}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Alpha
+                - type: tableCell
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Beta
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Gamma}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Gamma
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Delta}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Delta
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{0.800\linewidth}{p{\dimexpr 0.400\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr 0.400\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
       \toprule
       Alpha & Beta \\
       Gamma & Delta \\
@@ -188,19 +307,27 @@ cases:
       type: root
       children:
         - type: table
-          width: "10cm" # Overall table width
+          width: 10cm
           children:
             - type: tableRow
               children:
                 - type: tableCell
-                  width: "60%" # Col width relative to table width
-                  children: [{type: paragraph, children: [{type: text, value: Item}]}]
+                  width: 60%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Item
                 - type: tableCell
-                  width: "40%"
-                  children: [{type: paragraph, children: [{type: text, value: Value}]}]
+                  width: 40%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Value
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{10cm}{p{\dimexpr 0.600\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr 0.600\linewidth-2\tabcolsep}p{\dimexpr 0.400\linewidth-2\tabcolsep}}
       \toprule
       Item & Value \\
       \bottomrule
@@ -212,20 +339,36 @@ cases:
       type: root
       children:
         - type: table
-          multipage: true # Use longtable
+          multipage: true
           children:
-            - type: tableRow # No header row in this simple example for longtable
-              children:
-                - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Entry1}]}]
-                - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Entry2}]}]
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: DataX}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Entry1
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: DataY}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Entry2
+            - type: tableRow
+              children:
+                - type: tableCell
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: DataX
+                - type: tableCell
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: DataY
     latex: |-
       \bigskip\noindent
       \begin{mystmdlongtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
@@ -236,22 +379,30 @@ cases:
       \end{mystmdlongtable}
 
       \bigskip
-  - title: "Multipage option with table-level width (width ignored for longtable)" # Updated and quoted
+  - title: Multipage option with table-level width (width ignored for longtable)
     mdast:
       type: root
       children:
         - type: table
           multipage: true
-          width: "90%" # This width is effectively ignored for longtable rendering
+          width: 90%
           children:
             - type: tableRow
               children:
                 - type: tableCell
-                  width: "25%" # Interpreted by getColumnWidths as 0.25
-                  children: [{type: paragraph, children: [{type: text, value: One}]}]
+                  width: 25%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: One
                 - type: tableCell
-                  width: "75%" # Interpreted by getColumnWidths as 0.75
-                  children: [{type: paragraph, children: [{type: text, value: Two}]}]
+                  width: 75%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Two
     latex: |-
       \bigskip\noindent
       \begin{mystmdlongtable}{p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.750\linewidth-2\tabcolsep}}
@@ -268,36 +419,60 @@ cases:
         - type: table
           multipage: true
           children:
-            - type: tableRow # Header Row 1
+            - type: tableRow
               children:
                 - type: tableCell
                   header: true
-                  children: [{type: paragraph, children: [{type: text, value: Header A}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Header A
                 - type: tableCell
                   header: true
-                  children: [{type: paragraph, children: [{type: text, value: Header B}]}]
-            - type: tableRow # Data Row 1
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Header B
+            - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Data 1A}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Data 1A
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Data 1B}]}]
-            - type: tableRow # Data Row 2
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Data 1B
+            - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Data 2A}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Data 2A
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Data 2B}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Data 2B
     latex: |-
       \bigskip\noindent
       \begin{mystmdlongtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \toprule
-      Header A & Header B \\
+      \mystmdtableheaderrow \mystmdtableheadercell{Header A} & \mystmdtableheadercell{Header B} \\
       \midrule
       \endfirsthead
       \toprule
       \multicolumn{2}{c}{\tablename\ \thetable\ -- \textit{Continued from previous page}}\\
-      Header A & Header B \\
+      \mystmdtableheaderrow \mystmdtableheadercell{Header A} & \mystmdtableheadercell{Header B} \\
       \midrule
       \endhead
       Data 1A & Data 1B \\
@@ -311,18 +486,26 @@ cases:
       type: root
       children:
         - type: table
-          multipage: false # Explicitly not multipage
-          width: "70%"
+          multipage: false
+          width: 70%
           children:
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: X}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: X
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: Y}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Y
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{0.700\linewidth}{p{\dimexpr 0.350\linewidth-2\tabcolsep}p{\dimexpr 0.350\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr 0.350\linewidth-2\tabcolsep}p{\dimexpr 0.350\linewidth-2\tabcolsep}}
       \toprule
       X & Y \\
       \bottomrule
@@ -338,20 +521,36 @@ cases:
             - type: tableRow
               children:
                 - type: tableCell
-                  width: 30 # Simulates from :widths: "30 30"
-                  children: [{type: paragraph, children: [{type: text, value: C1}]}]
+                  width: 30
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: C1
                 - type: tableCell
-                  width: 30 # Simulates from :widths: "30 30"
-                  children: [{type: paragraph, children: [{type: text, value: C2}]}]
+                  width: 30
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: C2
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: R2C1}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: R2C1
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: R2C2}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: R2C2
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{0.600\linewidth}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.300\linewidth-2\tabcolsep}}
       \toprule
       C1 & C2 \\
       R2C1 & R2C2 \\
@@ -368,14 +567,22 @@ cases:
             - type: tableRow
               children:
                 - type: tableCell
-                  width: 70 # Simulates from :widths: "70 70"
-                  children: [{type: paragraph, children: [{type: text, value: D1}]}]
+                  width: 70
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: D1
                 - type: tableCell
-                  width: 70 # Simulates from :widths: "70 70"
-                  children: [{type: paragraph, children: [{type: text, value: D2}]}]
+                  width: 70
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: D2
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \toprule
       D1 & D2 \\
       \bottomrule
@@ -391,117 +598,157 @@ cases:
             - type: tableRow
               children:
                 - type: tableCell
-                  width: "30%" # Simulates from :widths: "30% 20%"
-                  children: [{type: paragraph, children: [{type: text, value: F1}]}]
+                  width: 30%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: F1
                 - type: tableCell
-                  width: "20%" # Simulates from :widths: "30% 20%"
-                  children: [{type: paragraph, children: [{type: text, value: F2}]}]
+                  width: 20%
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: F2
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{0.500\linewidth}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.200\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr 0.300\linewidth-2\tabcolsep}p{\dimexpr 0.200\linewidth-2\tabcolsep}}
       \toprule
       F1 & F2 \\
       \bottomrule
       \end{mystmdtable}
 
       \bigskip
-  - title: "Non-floating longtable with caption and label"
+  - title: Non-floating longtable with caption and label
     mdast:
       type: root
       children:
         - type: container
           kind: table
           multipage: true
-          identifier: "fig:my-long-table" # For label
-          enumerated: true # To ensure \caption is used, not \caption*
+          identifier: fig:my-long-table
+          enumerated: true
           children:
             - type: caption
               children:
                 - type: paragraph
-                  children: [{type: text, value: "This is a long table caption."}]
-            - type: table # The actual table data node
+                  children:
+                    - type: text
+                      value: This is a long table caption.
+            - type: table
               children:
-                - type: tableRow # Header row for longtable
-                  children:
-                    - type: tableCell
-                      header: true
-                      children: [{type: paragraph, children: [{type: text, value: "Header 1"}]}]
-                    - type: tableCell
-                      header: true
-                      children: [{type: paragraph, children: [{type: text, value: "Header 2"}]}]
                 - type: tableRow
                   children:
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "Data 1A"}]}]
+                      header: true
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: Header 1
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "Data 1B"}]}]
+                      header: true
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: Header 2
                 - type: tableRow
                   children:
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "Data 2A"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: Data 1A
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "Data 2B"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: Data 1B
+                - type: tableRow
+                  children:
+                    - type: tableCell
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: Data 2A
+                    - type: tableCell
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: Data 2B
     latex: |-
       \begin{mystmdlongtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \caption{This is a long table caption.}\label{fig:my-long-table} \\
       \toprule
-      Header 1 & Header 2 \\
+      \mystmdtableheaderrow \mystmdtableheadercell{Header 1} & \mystmdtableheadercell{Header 2} \\
       \midrule
       \endfirsthead
       \toprule
       \multicolumn{2}{c}{\tablename\ \thetable\ -- \textit{Continued from previous page}}\\
-      Header 1 & Header 2 \\
+      \mystmdtableheaderrow \mystmdtableheadercell{Header 1} & \mystmdtableheadercell{Header 2} \\
       \midrule
       \endhead
       Data 1A & Data 1B \\
       Data 2A & Data 2B \\
       \bottomrule
       \end{mystmdlongtable}
-
-  - title: "Floated table (container with multipage:false) with caption and label"
+  - title: Floated table (container with multipage:false) with caption and label
     mdast:
       type: root
       children:
         - type: container
           kind: table
-          multipage: false # Explicitly false
-          identifier: "fig:my-floated-table"
+          multipage: false
+          identifier: fig:my-floated-table
           enumerated: true
           children:
             - type: caption
               children:
                 - type: paragraph
-                  children: [{type: text, value: "This is a floated table."}]
+                  children:
+                    - type: text
+                      value: This is a floated table.
             - type: table
               children:
                 - type: tableRow
                   children:
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "Content"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: Content
     latex: |-
       \begin{table}[!htbp]
       \centering
       \caption{This is a floated table.}\label{fig:my-floated-table}
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       Content \\
       \bottomrule
       \end{mystmdtable}
       \end{table}
-
-  - title: "list-table with multipage on inner table node (not container)"
+  - title: list-table with multipage on inner table node (not container)
     mdast:
       type: root
       children:
         - type: container
           kind: table
-          identifier: "tbl:list-long"
+          identifier: tbl:list-long
           enumerated: true
           children:
             - type: caption
               children:
                 - type: paragraph
-                  children: [{type: text, value: "A list-table longtable."}]
+                  children:
+                    - type: text
+                      value: A list-table longtable.
             - type: table
               multipage: true
               children:
@@ -509,32 +756,47 @@ cases:
                   children:
                     - type: tableCell
                       header: true
-                      children: [{type: paragraph, children: [{type: text, value: "Col A"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: Col A
                     - type: tableCell
                       header: true
-                      children: [{type: paragraph, children: [{type: text, value: "Col B"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: Col B
                 - type: tableRow
                   children:
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "R1A"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: R1A
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "R1B"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: R1B
     latex: |-
       \begin{mystmdlongtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \caption{A list-table longtable.}\label{tbl:list-long} \\
       \toprule
-      Col A & Col B \\
+      \mystmdtableheaderrow \mystmdtableheadercell{Col A} & \mystmdtableheadercell{Col B} \\
       \midrule
       \endfirsthead
       \toprule
       \multicolumn{2}{c}{\tablename\ \thetable\ -- \textit{Continued from previous page}}\\
-      Col A & Col B \\
+      \mystmdtableheaderrow \mystmdtableheadercell{Col A} & \mystmdtableheadercell{Col B} \\
       \midrule
       \endhead
       R1A & R1B \\
       \bottomrule
       \end{mystmdlongtable}
-
   - title: "Float option: false (pinned with [H])"
     mdast:
       type: root
@@ -542,30 +804,35 @@ cases:
         - type: container
           kind: table
           float: "false"
-          identifier: "tbl:pinned"
+          identifier: tbl:pinned
           enumerated: true
           children:
             - type: caption
               children:
                 - type: paragraph
-                  children: [{type: text, value: "Pinned table."}]
+                  children:
+                    - type: text
+                      value: Pinned table.
             - type: table
               children:
                 - type: tableRow
                   children:
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "A"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: A
     latex: |-
       \begin{table}[H]
       \centering
       \caption{Pinned table.}\label{tbl:pinned}
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       A \\
       \bottomrule
       \end{mystmdtable}
       \end{table}
-
   - title: "Float option: true (default !htbp)"
     mdast:
       type: root
@@ -579,48 +846,54 @@ cases:
                 - type: tableRow
                   children:
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "B"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: B
     latex: |-
       \begin{table}[!htbp]
       \centering
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       B \\
       \bottomrule
       \end{mystmdtable}
       \end{table}
-
   - title: "Float option: here top (produces [!ht] with default relaxed)"
     mdast:
       type: root
       children:
         - type: container
           kind: table
-          float: "here top"
+          float: here top
           children:
             - type: table
               children:
                 - type: tableRow
                   children:
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "C"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: C
     latex: |-
       \begin{table}[!ht]
       \centering
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       C \\
       \bottomrule
       \end{mystmdtable}
       \end{table}
-
   - title: "Float option with float-strict false: here top bottom (produces [!htb])"
     mdast:
       type: root
       children:
         - type: container
           kind: table
-          float: "here top bottom"
+          float: here top bottom
           floatStrict: false
           children:
             - type: table
@@ -628,42 +901,48 @@ cases:
                 - type: tableRow
                   children:
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "D"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: D
     latex: |-
       \begin{table}[!htb]
       \centering
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       D \\
       \bottomrule
       \end{mystmdtable}
       \end{table}
-
   - title: "Float option: top-bottom shorthand (produces [!tb] with default relaxed)"
     mdast:
       type: root
       children:
         - type: container
           kind: table
-          float: "top-bottom"
+          float: top-bottom
           children:
             - type: table
               children:
                 - type: tableRow
                   children:
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "E"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: E
     latex: |-
       \begin{table}[!tb]
       \centering
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       E \\
       \bottomrule
       \end{mystmdtable}
       \end{table}
-
-  - title: "Float-strict true removes ! modifier (produces [htbp])"
+  - title: Float-strict true removes ! modifier (produces [htbp])
     mdast:
       type: root
       children:
@@ -676,18 +955,21 @@ cases:
                 - type: tableRow
                   children:
                     - type: tableCell
-                      children: [{type: paragraph, children: [{type: text, value: "F"}]}]
+                      children:
+                        - type: paragraph
+                          children:
+                            - type: text
+                              value: F
     latex: |-
       \begin{table}[htbp]
       \centering
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       F \\
       \bottomrule
       \end{mystmdtable}
       \end{table}
-
-  - title: "Table with ruleAfter on a body row (lightrule)"
+  - title: Table with ruleAfter on a body row (lightrule)
     mdast:
       type: root
       children:
@@ -697,28 +979,52 @@ cases:
               children:
                 - type: tableCell
                   header: true
-                  children: [{type: paragraph, children: [{type: text, value: "Col A"}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Col A
                 - type: tableCell
                   header: true
-                  children: [{type: paragraph, children: [{type: text, value: "Col B"}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: Col B
             - type: tableRow
               ruleAfter: light
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: "R1A"}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: R1A
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: "R1B"}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: R1B
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: "R2A"}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: R2A
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: "R2B"}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: R2B
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr 0.500\linewidth-2\tabcolsep}p{\dimexpr 0.500\linewidth-2\tabcolsep}}
       \toprule
-      Col A & Col B \\
+      \mystmdtableheaderrow \mystmdtableheadercell{Col A} & \mystmdtableheadercell{Col B} \\
       \midrule
       R1A & R1B \\
       \lightrule
@@ -727,8 +1033,7 @@ cases:
       \end{mystmdtable}
 
       \bigskip
-
-  - title: "Table with multiple ruleAfter rows"
+  - title: Table with multiple ruleAfter rows
     mdast:
       type: root
       children:
@@ -738,23 +1043,39 @@ cases:
               ruleAfter: light
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: "A"}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: A
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: "B"}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: B
             - type: tableRow
               ruleAfter: light
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: "C"}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: C
             - type: tableRow
               children:
                 - type: tableCell
-                  children: [{type: paragraph, children: [{type: text, value: "D"}]}]
+                  children:
+                    - type: paragraph
+                      children:
+                        - type: text
+                          value: D
     latex: |-
       \bigskip\noindent
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr \linewidth-2\tabcolsep}}
+      \begin{mystmdtable}{p{\dimexpr \linewidth-2\tabcolsep}}
       \toprule
       A \\
       \lightrule

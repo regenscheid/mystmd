@@ -15,7 +15,6 @@ export type PreambleData = {
   hasGlossary?: boolean;
   hasAbbreviationList?: boolean;
   hasTable?: boolean;
-  hasTableAutofit?: boolean;
   hasTableRules?: boolean;
   hasTableWrap?: boolean;
   hasFieldList?: boolean;
@@ -71,7 +70,6 @@ export type StateData = {
   hasGlossary?: boolean;
   hasAbbreviationList?: boolean;
   hasTable?: boolean;
-  hasTableAutofit?: boolean;
   hasTableRules?: boolean;
   hasTableWrap?: boolean;
   hasFieldList?: boolean;

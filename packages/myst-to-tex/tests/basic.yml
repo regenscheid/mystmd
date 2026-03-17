@@ -7,13 +7,12 @@ cases:
         - type: paragraph
           children:
             - type: text
-              value: 'Some % '
+              value: "Some % "
             - type: emphasis
               children:
                 - type: text
                   value: markdown
-    latex: |-
-      Some \% \textit{markdown}
+    latex: Some \% \textit{markdown}
   - title: escapes quotes and unicode
     mdast:
       type: root
@@ -21,11 +20,10 @@ cases:
         - type: paragraph
           children:
             - type: text
-              value: '“quote” '
+              value: "“quote” "
             - type: inlineMath
-              value: '½'
-    latex: |-
-      ``quote'' $\frac{1}{2}$
+              value: ½
+    latex: "``quote'' $\\frac{1}{2}$"
   - title: comment
     mdast:
       type: root
@@ -43,8 +41,7 @@ cases:
       children:
         - type: comment
           value: null
-    latex: |-
-      %
+    latex: "%"
   - title: figure directive - no caption/legend
     mdast:
       type: root
@@ -89,7 +86,7 @@ cases:
                 - type: paragraph
                   children:
                     - type: text
-                      value: 'Some % '
+                      value: "Some % "
                     - type: emphasis
                       children:
                         - type: text
@@ -225,28 +222,47 @@ cases:
                           children:
                             - type: text
                               value: h
-    latex: |-
+    latex: >-
       \begin{table}[!htbp]
+
       \centering
+
       \caption{My table!}\label{ABC}
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}}
+
+      \begin{mystmdtable}{p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr
+      0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}}
+
       \toprule
-      \textbf{Column 1} & \textbf{Column 2} & \textbf{Another\newline
+
+      \mystmdtableheaderrow \mystmdtableheadercell{\textbf{Column 1}} & \mystmdtableheadercell{\textbf{Column 2}} &
+      \mystmdtableheadercell{\textbf{Another\newline
+
       column}
+
 
       \textbf{Nice!}
 
-       & \textbf{Even another\newline
+
+      } & \mystmdtableheadercell{\textbf{Even another\newline
+
       column}
+
 
       \textbf{Double nice!}
 
-       \\
+
+      } \\
+
       \midrule
+
       a & b & c & d \\
+
       e & f & g & h \\
+
       \bottomrule
+
       \end{mystmdtable}
+
       \end{table}
   - title: no container around table
     mdast:
@@ -366,31 +382,48 @@ cases:
           children:
             - type: text
               value: Some text after the table
-    latex: |-
+    latex: >-
       \bigskip\noindent
-      \begin{mystmdtable}{\linewidth}{p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}}
+
+      \begin{mystmdtable}{p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}p{\dimexpr
+      0.250\linewidth-2\tabcolsep}p{\dimexpr 0.250\linewidth-2\tabcolsep}}
+
       \toprule
-      \textbf{Column 1} & \textbf{Column 2} & \textbf{Another\newline
+
+      \mystmdtableheaderrow \mystmdtableheadercell{\textbf{Column 1}} & \mystmdtableheadercell{\textbf{Column 2}} &
+      \mystmdtableheadercell{\textbf{Another\newline
+
       column}
+
 
       \textbf{Nice!}
 
-       & \textbf{Even another\newline
+
+      } & \mystmdtableheadercell{\textbf{Even another\newline
+
       column}
+
 
       \textbf{Double nice!}
 
-       \\
+
+      } \\
+
       \midrule
+
       a & b & c & d \\
+
       e & f & g & h \\
+
       \bottomrule
+
       \end{mystmdtable}
+
 
       \bigskip
 
-      Some text after the table
 
+      Some text after the table
   - title: href
     mdast:
       type: root
@@ -398,14 +431,13 @@ cases:
         - type: paragraph
           children:
             - type: text
-              value: 'my link: '
+              value: "my link: "
             - type: link
               url: https://example.com#^my_example
               children:
                 - type: text
                   value: my-example
-    latex: |-
-      my link: \href{https://example.com\#\^my\_example}{my-example}
+    latex: "my link: \\href{https://example.com\\#\\^my\\_example}{my-example}"
   - title: code-block-default
     mdast:
       type: root
@@ -483,8 +515,7 @@ cases:
           children:
             - type: text
               value: H₂O-CO₂
-    latex: |-
-      H\textsubscript{2}O-CO\textsubscript{2}
+    latex: H\textsubscript{2}O-CO\textsubscript{2}
   - title: block visibility removes
     mdast:
       type: root
@@ -494,7 +525,7 @@ cases:
           children:
             - type: text
               value: H₂O-CO₂
-    latex: ''
+    latex: ""
   - title: block no-tex tag removes
     mdast:
       type: root
@@ -507,7 +538,7 @@ cases:
           children:
             - type: text
               value: H₂O-CO₂
-    latex: ''
+    latex: ""
   - title: block no-tex metadata removes
     mdast:
       type: root
@@ -518,7 +549,7 @@ cases:
           children:
             - type: text
               value: H₂O-CO₂
-    latex: ''
+    latex: ""
   - title: block no-pdf metadata removes
     mdast:
       type: root
@@ -529,7 +560,7 @@ cases:
           children:
             - type: text
               value: H₂O-CO₂
-    latex: ''
+    latex: ""
   - title: block no-typst metadata ignored
     mdast:
       type: root
@@ -540,8 +571,7 @@ cases:
           children:
             - type: text
               value: H₂O-CO₂
-    latex: |-
-      H\textsubscript{2}O-CO\textsubscript{2}
+    latex: H\textsubscript{2}O-CO\textsubscript{2}
   - title: block new-page metadata adds newpage
     mdast:
       type: root
@@ -591,17 +621,16 @@ cases:
         - type: div
           children:
             - type: text
-              value: 'Some % '
+              value: "Some % "
             - type: span
               children:
                 - type: text
-                  value: 'other '
+                  value: "other "
             - type: emphasis
               children:
                 - type: text
                   value: markdown
-    latex: |-
-      Some \% other \textit{markdown}
+    latex: Some \% other \textit{markdown}
   - title: list item with and without paragraph
     description: |
       The list item should not add space if there is only a single paragraph.
@@ -615,22 +644,22 @@ cases:
             - type: listItem
               children:
                 - type: text
-                  value: 'A list item'
+                  value: A list item
             - type: listItem
               children:
                 - type: paragraph
                   children:
                     - type: text
-                      value: 'A list item in a paragraph'
+                      value: A list item in a paragraph
             - type: listItem
               children:
                 - type: text
-                  value: 'A checkbox'
+                  value: A checkbox
               checked: false
             - type: listItem
               children:
                 - type: text
-                  value: 'A checked checkbox'
+                  value: A checked checkbox
               checked: true
     latex: |-
       \begin{itemize}

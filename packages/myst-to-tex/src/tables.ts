@@ -7,17 +7,6 @@ export const TOTAL_TABLE_WIDTH = 886;
 
 type TableCell = SpecTableCell & { colspan?: number; width?: number | string };
 
-export function renderAutoFitColumn(align?: 'left' | 'center' | 'right'): string {
-  switch (align) {
-    case 'center':
-      return 'C';
-    case 'right':
-      return 'R';
-    default:
-      return 'L';
-  }
-}
-
 export function renderPColumn(width: number, align?: 'left' | 'center' | 'right') {
   const dimExpr =
     width === 1
@@ -163,9 +152,11 @@ function renderTableCell(
   cell: TableCell,
   i: number,
   spanIdx: number,
-  columnProportions: number[], // Renamed from widths
+  columnProportions: number[],
   childCount: number,
   columnAlignments?: (('left' | 'center' | 'right') | undefined)[],
+  isHeaderRow?: boolean,
+  tableWidthFactor?: number,
 ) {
   let renderedSpan = 1;
   const colspan = cell.colspan ?? 1;
@@ -175,8 +166,15 @@ function renderTableCell(
       widthProportion += columnProportions[spanIdx + j];
     }
     const cellAlign = (cell as any).align ?? columnAlignments?.[spanIdx];
-    state.write(`\\multicolumn{${colspan}}{${renderPColumn(widthProportion, cellAlign)}}{`);
+    const colSpec = renderPColumn(widthProportion * (tableWidthFactor ?? 1), cellAlign);
+    if (isHeaderRow) {
+      state.write(`\\multicolumn{${colspan}}{${colSpec}}{\\mystmdtableheadercell{`);
+    } else {
+      state.write(`\\multicolumn{${colspan}}{${colSpec}}{`);
+    }
     renderedSpan = colspan;
+  } else if (isHeaderRow) {
+    state.write('\\mystmdtableheadercell{');
   }
   if (cell.children.length === 1 && (cell.children[0].type as string) === 'paragraph') {
     // Render simple things inline, otherwise render a block
@@ -184,7 +182,11 @@ function renderTableCell(
   } else {
     state.renderChildren(cell, true);
   }
-  if (colspan > 1) state.write('}');
+  if (colspan > 1) {
+    state.write(isHeaderRow ? '}}' : '}');
+  } else if (isHeaderRow) {
+    state.write('}');
+  }
   if (i < childCount - 1) {
     state.write(' & ');
   }
@@ -201,12 +203,8 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
   if (!numColumns) {
     throw new Error('invalid table format, no columns');
   }
-  // Use the array package when column alignment modifiers (>{...}) are present
-  if (columnAlignments.some((a) => a === 'center' || a === 'right')) {
-    state.usePackages('array');
-  }
   addIndexEntries(node, state);
-  state.data.isInTable = true; // this is cleared at the end of this function
+  state.data.isInTable = true;
   if (!state.data.isInContainer) {
     state.write('\\bigskip\\noindent');
   }
@@ -214,106 +212,82 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
 
   const nodeWidth = (node as any).width as string | undefined;
   const nodeMultipage = (node as any).multipage as boolean | undefined;
-  const nodeAutofit = (node as any).autofit as boolean | undefined;
+  const tableRules = ((node as any).rules as string) ?? 'none';
+  const useRowRules = tableRules === 'rows' || tableRules === 'grid';
+  const useColRules = tableRules === 'columns' || tableRules === 'grid';
 
   let shouldUseLongTable = false;
-  if (state.data.isCapturingForLongTable) { // Check if containerHandler initiated a non-floating longtable
+  if (state.data.isCapturingForLongTable) {
     shouldUseLongTable = true;
-  } else if (nodeMultipage === true) { // Check multipage flag on the table node itself
+  } else if (nodeMultipage === true) {
     shouldUseLongTable = true;
-  } else if (nodeMultipage === false) { // Explicitly false on the table node
+  } else if (nodeMultipage === false) {
     shouldUseLongTable = false;
-  } else { // Fallback to longFigure heuristic if no explicit multipage on table node and not in non-floating longtable mode
+  } else {
     shouldUseLongTable = state.data.longFigure ?? false;
   }
 
-  // tabulary is incompatible with longtable; warn and fall back to longtable
-  const useAutofit = nodeAutofit && !shouldUseLongTable;
-  if (nodeAutofit && shouldUseLongTable) {
-    state.warn('autofit is not supported with multipage (longtable); ignoring autofit', node);
-  }
-
-  let tableWrapperPrefix = '';
   let beginTableLine = '';
   let endTableCommand = '';
+  let tableWidthFactor = 1.0;
 
   if (shouldUseLongTable) {
     // Longtable: nodeWidth is ignored; columns are sized relative to \linewidth.
-    const columnSpec = columnProportions
-      .map((w, i) => renderPColumn(w, columnAlignments[i]))
-      .join('');
+    const rawCols = columnProportions.map((w, i) => renderPColumn(w, columnAlignments[i]));
+    const columnSpec = useColRules ? '|' + rawCols.join('|') + '|' : rawCols.join('');
     state.data.hasTable = true;
-    state.usePackages('longtable');
+    state.usePackages('longtable', 'array');
     beginTableLine = `\\begin{mystmdlongtable}{${columnSpec}}`;
     endTableCommand = `\\end{mystmdlongtable}`;
   } else {
-    // Compute target table width
-    let targetTableWidthLatex = '\\linewidth';
-    let tableWidthFactor = 1.0; // fraction of \linewidth; used to scale column widths
+    // Compute table width factor from :width: or from :widths: sum < 100%
     if (nodeWidth) {
       if (nodeWidth.endsWith('%')) {
-        const percentageValue = parseFloat(nodeWidth.substring(0, nodeWidth.length - 1));
-        if (!isNaN(percentageValue)) {
-          tableWidthFactor = percentageValue / 100;
-          targetTableWidthLatex = `${tableWidthFactor.toFixed(3)}\\linewidth`;
-        } else {
-          targetTableWidthLatex = nodeWidth;
-        }
-      } else {
-        targetTableWidthLatex = nodeWidth;
-        // nodeWidth is an absolute length (e.g. '10cm'); can't derive a \linewidth factor
+        const pct = parseFloat(nodeWidth.substring(0, nodeWidth.length - 1));
+        if (!isNaN(pct)) tableWidthFactor = pct / 100;
       }
-    } else if (!useAutofit && totalUserSpecifiedProportion > 0 && totalUserSpecifiedProportion < 1.0) {
-      // No explicit :width:, but :widths: sum to less than 100% — shrink table accordingly
+    } else if (totalUserSpecifiedProportion > 0 && totalUserSpecifiedProportion < 1.0) {
       tableWidthFactor = totalUserSpecifiedProportion;
-      targetTableWidthLatex = `${tableWidthFactor.toFixed(3)}\\linewidth`;
     }
-
-    // Column widths are fractions of the table width, not of \linewidth directly.
-    // Multiply each proportion by tableWidthFactor so p{...} dimensions are correct.
-    const columnSpec = columnProportions
-      .map((w, i) => renderPColumn(w * tableWidthFactor, columnAlignments[i]))
-      .join('');
-
-    if (useAutofit) {
-      // Autofit path: tabulary with L/C/R column types
-      state.usePackages('tabulary');
-      state.data.hasTableAutofit = true;
-      const autoFitSpec = columnAlignments.map((a) => renderAutoFitColumn(a)).join('') ||
-        'L'.repeat(numColumns);
-      beginTableLine = `\\begin{mystmdtableautofit}{${targetTableWidthLatex}}{${autoFitSpec}}`;
-      endTableCommand = `\\end{mystmdtableautofit}`;
-    } else {
-      // Standard table: use mystmdtable (wraps tabular* by default)
-      state.data.hasTable = true;
-      state.usePackages('array'); // For @{\extracolsep{\fill}} used in mystmdtable definition
-      beginTableLine = `\\begin{mystmdtable}{${targetTableWidthLatex}}{${columnSpec}}`;
-      endTableCommand = `\\end{mystmdtable}`;
-    }
+    // p{} columns are sized to sum exactly to tableWidthFactor * \linewidth
+    const rawCols = columnProportions.map((w, i) =>
+      renderPColumn(w * tableWidthFactor, columnAlignments[i]),
+    );
+    const columnSpec = useColRules ? '|' + rawCols.join('|') + '|' : rawCols.join('');
+    state.data.hasTable = true;
+    state.usePackages('array');
+    beginTableLine = `\\begin{mystmdtable}{${columnSpec}}`;
+    endTableCommand = `\\end{mystmdtable}`;
   }
 
-  if (tableWrapperPrefix) {
-    state.write(tableWrapperPrefix);
-    state.ensureNewLine();
+  if (useRowRules) {
+    state.data.hasTableRules = true;
   }
 
-  // if not in a longtable environment already (these replace the figure environment)
-  // let dedent;
-  // handle initial headers first
+  // Pre-compute number of consecutive leading header rows (for longtable sections)
   let numHeaderRowsFound = 0;
   if (shouldUseLongTable) {
-    state.write(beginTableLine); // \begin{longtable}...
+    for (const row of node.children as TableRow[]) {
+      if ((row.children[0] as any)?.header) numHeaderRowsFound++;
+      else break;
+    }
+  }
+
+  // Pre-count body rows for useRowRules inter-row rule placement
+  const totalBodyRows = (node.children as TableRow[]).filter((row, idx) => {
+    if (shouldUseLongTable && idx < numHeaderRowsFound) return false;
+    return !(row.children[0] as any)?.header;
+  }).length;
+
+  if (shouldUseLongTable) {
+    state.write(beginTableLine);
     state.ensureNewLine();
 
     // Handle caption for non-floating longtable if data is present from containerHandler
     if (state.data.isCapturingForLongTable && state.data.captionNodeForLongTable) {
       const captionNode = state.data.captionNodeForLongTable as GenericNode;
       const captionCmd = state.data.isLongTableEnumerated !== false ? '\\caption' : '\\caption*';
-
       state.write(captionCmd + '{');
-      // Render children of the caption MDAST node.
-      // If the caption has a single paragraph child, render its children inline.
-      // Otherwise, render all children of the caption node, attempting inline.
       const captionContentParent =
         captionNode.children?.length === 1 && captionNode.children[0].type === 'paragraph'
           ? (captionNode.children[0] as GenericNode)
@@ -323,111 +297,110 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
       if (state.data.labelForLongTable) {
         state.write(`\\label{${state.data.labelForLongTable}}`);
       }
-      state.write(' \\\\'); // Required after caption in longtable
+      state.write(' \\\\');
       state.ensureNewLine();
-
-      // Clear the flags/data now that they are used
       state.data.isCapturingForLongTable = undefined;
       state.data.captionNodeForLongTable = undefined;
       state.data.labelForLongTable = undefined;
       state.data.isLongTableEnumerated = undefined;
     }
 
-    state.write('\\toprule'); // Top rule for first head in longtable
+    state.write('\\toprule');
     state.ensureNewLine();
+
+    // Write first header section (\endfirsthead)
     let endHeader = false;
-    // write the first header section (for longtable)
-    // This logic is largely from the original state.data.longFigure block
     node.children.forEach(({ children: rowContent }) => {
       if (endHeader) return;
       if (rowContent[0]?.header) {
-        numHeaderRowsFound += 1;
+        state.write('\\mystmdtableheaderrow ');
         let spanIdx = 0;
         rowContent.forEach((cell, i) => {
-          spanIdx += renderTableCell(state, cell, i, spanIdx, columnProportions, rowContent.length, columnAlignments);
+          spanIdx += renderTableCell(
+            state, cell, i, spanIdx, columnProportions, rowContent.length,
+            columnAlignments, true, tableWidthFactor,
+          );
         });
         state.write(' \\\\');
         state.ensureNewLine();
       }
-      if (!rowContent[0]?.header) {
-        endHeader = true;
-      }
+      if (!rowContent[0]?.header) endHeader = true;
     });
 
     if (numHeaderRowsFound > 0) {
-      state.ensureNewLine();
-      state.write('\\midrule'); // End of first header rows
+      state.write('\\midrule');
       state.ensureNewLine();
       state.write('\\endfirsthead');
       state.ensureNewLine();
 
-      state.write('\\toprule'); // Top rule for continued header
+      state.write('\\toprule');
       state.ensureNewLine();
       state.write(
         `\\multicolumn{${numColumns}}{c}{\\tablename\\ \\thetable\\ -- \\textit{Continued from previous page}}\\\\`,
       );
       state.ensureNewLine();
-      // Re-write the header rows for the continued part
+
+      // Re-write header rows for continued pages (\endhead)
       node.children.forEach(({ children: rowContent }, index) => {
-        if (index >= numHeaderRowsFound) return; // Only print header rows
+        if (index >= numHeaderRowsFound) return;
+        state.write('\\mystmdtableheaderrow ');
         let spanIdx = 0;
         rowContent.forEach((cell, i) => {
-          spanIdx += renderTableCell(state, cell, i, spanIdx, columnProportions, rowContent.length, columnAlignments);
+          spanIdx += renderTableCell(
+            state, cell, i, spanIdx, columnProportions, rowContent.length,
+            columnAlignments, true, tableWidthFactor,
+          );
         });
         state.write(' \\\\');
         state.ensureNewLine();
       });
-      state.ensureNewLine();
-      state.write('\\midrule'); // End of continued header rows
+      state.write('\\midrule');
       state.ensureNewLine();
       state.write('\\endhead');
       state.ensureNewLine();
-      // Note: \endfoot and \endlastfoot could be added here if needed
     }
   } else {
-    // Not shouldUseLongTable
-    state.write(beginTableLine); // \begin{tabular} or \begin{tabular*}
+    state.write(beginTableLine);
     state.ensureNewLine();
-    // dedent = indent(state);
-    state.write(`\\toprule`); // Toprule for tabular
+    state.write('\\toprule');
     state.ensureNewLine();
   }
 
-  // Body of the table (same for longtable, tabular, tabular*)
-  // numHeaderRowsFound is correctly determined above for longtable if it has headers.
-  // For non-longtable, numHeaderRowsFound will be 0 if this part of code is reached directly,
-  // or it will have a value if the longtable header logic was (incorrectly) run.
-  // Ensure numHeaderRowsFound is reset if not shouldUseLongTable and headers are handled by \toprule
-  const isNonLongtableWithHeaders = !shouldUseLongTable && node.children.some(child => (child as TableRow).children[0]?.header);
-  if (isNonLongtableWithHeaders) {
-      // For tabular/tabular*, header rows are visually distinct due to \toprule and \midrule (if used)
-      // The numHeaderRowsFound counter is mainly for longtable's \endfirsthead, \endhead.
-      // We still need to skip rendering them again if they were part of caption logic.
-      // However, the current loop structure iterates all rows after the caption.
-      // The check `if (rowContent[0]?.header)` inside the loop handles `\hline` for tabular.
-      // For now, let's assume numHeaderRowsFound is implicitly handled or less critical for tabular.
-  }
-
-
+  // Body of the table (longtable skips already-rendered header rows)
+  let bodyRowIdx = 0;
   node.children.forEach((row, index) => {
     const rowContent = row.children;
-    // For longtable, header rows are already rendered as part of \endfirsthead, \endhead
-    // So they must be skipped here.
     if (shouldUseLongTable && index < numHeaderRowsFound) return;
+
+    const isHeaderRow = !!(rowContent[0] as any)?.header;
+
+    if (isHeaderRow) {
+      state.write('\\mystmdtableheaderrow ');
+    }
 
     let spanIdx = 0;
     rowContent.forEach((cell, i) => {
-      spanIdx += renderTableCell(state, cell, i, spanIdx, columnProportions, rowContent.length, columnAlignments);
+      spanIdx += renderTableCell(
+        state, cell, i, spanIdx, columnProportions, rowContent.length,
+        columnAlignments, isHeaderRow, tableWidthFactor,
+      );
     });
     state.write(' \\\\');
     state.ensureNewLine();
-    // If the first cell in this row is a table header, make a line (for tabular)
-    // For longtable, this is usually handled by \endhead or similar, but \hline can be used.
-    if (!shouldUseLongTable && rowContent[0]?.header) {
+
+    if (!shouldUseLongTable && isHeaderRow) {
       state.write('\\midrule');
       state.ensureNewLine();
     }
-    // Emit a light horizontal rule after this row if the source used +--- syntax
+
+    if (!isHeaderRow) {
+      bodyRowIdx++;
+      if (useRowRules && bodyRowIdx < totalBodyRows) {
+        state.write('\\lightrule');
+        state.ensureNewLine();
+      }
+    }
+
     if ((row as any).ruleAfter) {
       state.write('\\lightrule');
       state.ensureNewLine();
@@ -435,18 +408,9 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
     }
   });
 
-  if (shouldUseLongTable) {
-    state.write('\\bottomrule'); // Bottom rule for longtable
-    state.ensureNewLine();
-    state.write(endTableCommand); // \end{longtable}
-    // tableWrapperSuffix is not set if shouldUseLongTable, so this block was dead code.
-  } else {
-    // Not longtable (tabular or tabular*)
-    state.write('\\bottomrule');
-    state.ensureNewLine();
-    // dedent?.();
-    state.write(endTableCommand); // \end{tabular} or \end{tabular*}
-  }
+  state.write('\\bottomrule');
+  state.ensureNewLine();
+  state.write(endTableCommand);
   state.closeBlock(node);
   state.data.isInTable = false;
   if (!state.data.isInContainer) {

@@ -85,9 +85,9 @@ export const tableDirective: DirectiveSpec = {
       type: Boolean,
       doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
     },
-    autofit: {
-      type: Boolean,
-      doc: 'If true, use tabulary to auto-size columns to content. Mutually exclusive with :widths:.',
+    rules: {
+      type: String,
+      doc: "Internal table rules: none (default), rows (\\lightrule between body rows), columns (vertical separators), or grid (both).",
     },
     float: {
       type: String,
@@ -138,11 +138,9 @@ export const tableDirective: DirectiveSpec = {
     if (data.options?.multipage) {
       (container as any).multipage = data.options.multipage as boolean;
     }
-    if (data.options?.autofit) {
+    if (data.options?.rules) {
       const tableNode = children.find((node) => node.type === 'table');
-      if (tableNode) {
-        (tableNode as any).autofit = true;
-      }
+      if (tableNode) (tableNode as any).rules = data.options.rules as string;
     }
     if (data.options?.float !== undefined) {
       (container as any).float = data.options.float as string;
@@ -208,9 +206,9 @@ export const listTableDirective: DirectiveSpec = {
       type: Boolean,
       doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
     },
-    autofit: {
-      type: Boolean,
-      doc: 'If true, use tabulary to auto-size columns to content. Mutually exclusive with :widths:.',
+    rules: {
+      type: String,
+      doc: "Internal table rules: none (default), rows (\\lightrule between body rows), columns (vertical separators), or grid (both).",
     },
     float: {
       type: String,
@@ -278,7 +276,7 @@ export const listTableDirective: DirectiveSpec = {
       align: data.options?.align,
       width: data.options?.width ? stripQuotes(data.options.width as string) : undefined,
       multipage: data.options?.multipage as boolean | undefined,
-      autofit: data.options?.autofit as boolean | undefined,
+      rules: data.options?.rules as string | undefined,
       children: topListChildren.map((topListItem) => {
         const nestedListChildren = topListItem.children?.[0]?.children || [];
         const row = {
@@ -415,9 +413,9 @@ export const csvTableDirective: DirectiveSpec = {
       type: Boolean,
       doc: "If true, use LaTeX's longtable environment for tables that span multiple pages. Defaults to false.",
     },
-    autofit: {
-      type: Boolean,
-      doc: 'If true, use tabulary to auto-size columns to content. Mutually exclusive with :widths:.',
+    rules: {
+      type: String,
+      doc: "Internal table rules: none (default), rows (\\lightrule between body rows), columns (vertical separators), or grid (both).",
     },
     float: {
       type: String,
@@ -508,7 +506,7 @@ export const csvTableDirective: DirectiveSpec = {
       align: data.options?.align,
       width: data.options?.width ? stripQuotes(data.options.width as string) : undefined,
       multipage: data.options?.multipage as boolean | undefined,
-      autofit: data.options?.autofit as boolean | undefined,
+      rules: data.options?.rules as string | undefined,
       children: rows,
     };
 

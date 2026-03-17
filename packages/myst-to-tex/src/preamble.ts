@@ -91,32 +91,22 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
   if (data.hasProofs) {
     preambleLines.push(new TexProofSerializer().preamble);
   }
-  if (data.hasTable || data.hasTableAutofit) {
+  if (data.hasTable) {
     // Named environments for mystmd tables.
     // Templates can override with \renewenvironment before \begin{document}.
     // \@ifundefined ensures we don't clobber a template's pre-existing definition.
     const lines = [
       '\\makeatletter',
+      '\\@ifundefined{mystmdtable}{%',
+      '  \\newenvironment{mystmdtable}[1]{\\begin{tabular}{#1}}{\\end{tabular}}%',
+      '}{}%',
+      '\\@ifundefined{mystmdlongtable}{%',
+      '  \\newenvironment{mystmdlongtable}[1]{\\begin{longtable}{#1}}{\\end{longtable}}%',
+      '}{}%',
+      '\\makeatother',
+      '\\providecommand{\\mystmdtableheaderrow}{}',
+      '\\providecommand{\\mystmdtableheadercell}[1]{#1}',
     ];
-    if (data.hasTable) {
-      lines.push(
-        '\\@ifundefined{mystmdtable}{%',
-        '  \\newenvironment{mystmdtable}[2]{\\begin{tabular*}{#1}{@{\\extracolsep{\\fill}}#2}}{\\end{tabular*}}%',
-        '}{}%',
-        '\\@ifundefined{mystmdlongtable}{%',
-        '  \\newenvironment{mystmdlongtable}[1]{\\begin{longtable}{#1}}{\\end{longtable}}%',
-        '}{}%',
-      );
-    }
-    if (data.hasTableAutofit) {
-      lines.push(
-        '\\@ifundefined{mystmdtableautofit}{%',
-        '  \\newenvironment{mystmdtableautofit}[2]{\\begin{tabulary}{#1}{#2}}{\\end{tabulary}}%',
-        '}{}%',
-      );
-    }
-
-    lines.push('\\makeatother');
     preambleLines.push(lines.join('\n'));
   }
   if (data.hasFieldList) {
@@ -219,8 +209,6 @@ export function mergePreambles(
   const hasGlossary = current.hasGlossary || next.hasGlossary;
   const hasAbbreviationList = current.hasAbbreviationList || next.hasAbbreviationList;
   const hasTable = current.hasTable || next.hasTable;
-  const hasTableAutofit = current.hasTableAutofit || next.hasTableAutofit;
-
   const hasTableRules = current.hasTableRules || next.hasTableRules;
   const hasTableWrap = current.hasTableWrap || next.hasTableWrap;
   const hasFieldList = current.hasFieldList || next.hasFieldList;
@@ -246,8 +234,6 @@ export function mergePreambles(
     hasGlossary,
     hasAbbreviationList,
     hasTable,
-    hasTableAutofit,
-
     hasTableRules,
     hasTableWrap,
     hasFieldList,
