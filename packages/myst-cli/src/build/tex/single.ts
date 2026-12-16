@@ -337,7 +337,6 @@ export async function localArticleToTexTemplated(
   logMessagesFromVFile(session, vfile);
   frontmatter = { ...frontmatter, ...exportFrontmatter };
   // Fill in template
-  session.log.info(toc(`📑 Exported TeX in %s, copying to ${output}`));
   const { preamble, suffix } = generatePreamble(preambleData);
   // If any content file rendered a bibliography node (via the {bibliography} directive),
   // skip passing bibliography to the template so it won't be rendered twice.
@@ -357,6 +356,9 @@ export async function localArticleToTexTemplated(
     filesPath,
     removeVersionComment: ci,
   });
+  // Logged only once the template has rendered: a template render error must
+  // not be reported as a successful export.
+  session.log.info(toc(`📑 Exported TeX in %s, copying to ${output}`));
   return { tempFolders: [], hasGlossaries };
 }
 

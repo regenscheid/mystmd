@@ -31,6 +31,10 @@ function kindToEnvironment(kind: ProofKind): string {
       return 'observation';
     case 'corollary':
       return 'corollary';
+    // NIST technical publications: the `reqbox` environment is defined by the
+    // LaTeX template (see NystMD.md, "LaTeX Template Customization").
+    case 'requirement':
+      return 'reqbox';
     default:
       return '';
   }
@@ -40,6 +44,10 @@ export const proofHandler: Handler = (node, state) => {
   state.usePackages('amsthm');
 
   const p = node as ProofContainer;
+  if (p.kind === 'requirement') {
+    // The `reqbox` environment is tcolorbox-based and defined by the template.
+    state.usePackages('tcolorbox');
+  }
   const env = kindToEnvironment(p.kind ?? 'proof');
   if (!env) {
     fileError(state.file, `Unhandled LaTeX proof environment "${p.kind}"`, {

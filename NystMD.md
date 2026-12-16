@@ -282,3 +282,100 @@ Place these definitions at the top of your template file (before mystmd's genera
 % Override how the bibliography is printed
 \renewcommand{\mystmdprintbibliography}[1]{\bibliography{#1}}
 ```
+
+---
+
+## Requirement Boxes
+
+NIST technical publications state normative requirements in numbered boxes. The
+`requirement` directive (an alias of the `proof` directive, with kind
+`requirement`) renders one:
+
+```
+:::{requirement}
+:label: req-server-use-tls13
+TLS servers **shall** be configured to use TLS 1.3.
+:::
+```
+
+Requirements are numbered and referenceable. A reference with empty link text
+resolves to `Requirement 3.1`:
+
+```
+Cipher suites other than those in requirements [](#req-first) to [](#req-last)
+**shall not** be used.
+```
+
+In LaTeX output the directive emits a `reqbox` environment, which the template
+is expected to define (see [Template Customization](#latex-template-customization)):
+
+```latex
+\usepackage{tcolorbox}
+\newtcolorbox[auto counter,number within=section]{reqbox}[1][]{
+  colback=gray!5, colframe=gray!85, fonttitle=\bfseries,
+  title=Requirement~\thetcbcounter:, #1,
+}
+```
+
+---
+
+## Numbering Within a Heading Level
+
+`numbering.<kind>.within` numbers a kind inside a heading level, equivalent to
+LaTeX's `number within=section`. The count restarts with each new heading at
+that level and is prefixed by that heading's number:
+
+```yaml
+numbering:
+  title: false
+  headings: true
+  "proof:requirement":
+    within: heading_1
+```
+
+With the above, requirements in section 3 are numbered 3.1, 3.2, ... and the
+first requirement in section 4 restarts at 4.1.
+
+`within` accepts `heading_1` through `heading_6` (and the `h1`...`h6` aliases).
+The numbering key for a `proof` kind is `proof:<kind>`, matching the node's
+reference kind. Without `within`, numbering is sequential across the document.
+
+---
+
+## Authoring `.tex` Templates: Reserved Delimiters
+
+jtex renders a template with nunjucks using LaTeX-friendly delimiters:
+
+| Delimiter | Meaning |
+|-----------|---------|
+| `[# ... #]` | block (`if`, `for`, ...) |
+| `[- ... -]` | variable |
+| `%# ... #%` | comment |
+
+These are matched by the lexer before anything else, so a template may not contain those two
+character sequences anywhere, for any reason:
+
+- **TeX comments are not exempt.** `% see [#1] above` breaks the render.
+- **`raw` does not help.** `[# raw #]...[# endraw #]` still fails, because the opening `[#` of the
+  inner text is tokenized regardless.
+
+This matters in practice because `[#1]` is ordinary LaTeX: it is how an environment forwards its
+optional argument.
+
+```latex
+% Breaks the template render:
+\newenvironment{mybox}[1][]{\begin{tcolorbox}[#1]}{\end{tcolorbox}}
+
+% Works — TeX ignores the space in an optional argument:
+\newenvironment{mybox}[1][]{\begin{tcolorbox}[ #1]}{\end{tcolorbox}}
+```
+
+Where the argument is not needed, `etoolbox`'s hooks avoid the question entirely:
+
+```latex
+\BeforeBeginEnvironment{mybox}{\leavevmode\par}
+```
+
+A template render error is reported and no output is written. `myst build --strict` exits
+non-zero on it; without `--strict` the build continues and any earlier output file is left
+untouched, so check for `Template render error` in the log.

@@ -147,6 +147,13 @@ const handlers: Record<string, Handler> = {
     addIndexEntries(node, state);
     state.renderChildren(node);
   },
+  grid(node, state) {
+    // Grids are a web layout; in LaTeX the items are rendered in sequence.
+    state.renderChildren(node);
+  },
+  'grid-item'(node, state) {
+    state.renderChildren(node);
+  },
   heading(node: Heading, state) {
     const { depth, label, enumerated } = node;
     if (state.data.nextHeadingIsFrameTitle) {

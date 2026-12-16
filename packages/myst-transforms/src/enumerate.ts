@@ -337,6 +337,8 @@ export class ReferenceState implements IReferenceStateResolver {
   identifiers: string[];
   enumerator?: string;
   offset: number;
+  /** Last heading prefix seen per kind, for `numbering.<kind>.within` */
+  withinPrefixes: Record<string, string>;
 
   constructor(
     filePath: string,
@@ -369,6 +371,7 @@ export class ReferenceState implements IReferenceStateResolver {
       );
     }
     this.identifiers = opts?.identifiers ?? [];
+    this.withinPrefixes = {};
     this.targets = {};
     this.vfile = opts?.vfile ?? new VFile();
     this.filePath = filePath;
@@ -463,6 +466,25 @@ export class ReferenceState implements IReferenceStateResolver {
           this.numbering[countKind]?.enumerator,
         );
       }
+    } else if (this.numbering[kind]?.within) {
+      // Number within a heading level, e.g. LaTeX's `number within=section`:
+      // the count resets with each new section and is prefixed by its number.
+      const within = this.numbering[kind].within as string;
+      const depth = Number.parseInt(within.replace('heading_', ''), 10) || 1;
+      const prefix = formatHeadingEnumerator(
+        this.targetCounts.heading.slice(0, depth),
+        this.numbering[within]?.enumerator ?? this.numbering.enumerator?.enumerator,
+      );
+      if (this.withinPrefixes[kind] !== prefix) {
+        this.targetCounts[kind] = { main: 0, sub: 0 };
+        this.withinPrefixes[kind] = prefix;
+      }
+      this.targetCounts[kind].main += 1;
+      const count = this.resolveEnumerator(
+        this.targetCounts[kind].main,
+        this.numbering[kind]?.enumerator,
+      );
+      enumerator = prefix ? `${prefix}.${count}` : count;
     } else {
       this.targetCounts[kind].main += 1;
       this.targetCounts[kind].sub = 0;

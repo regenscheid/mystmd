@@ -24,7 +24,16 @@ export const NUMBERING_KEYS = [
   ...HEADING_KEYS,
 ];
 
-const NUMBERING_ITEM_KEYS = ['enabled', 'start', 'enumerator', 'template', 'continue'];
+const NUMBERING_ITEM_KEYS = [
+  'enabled',
+  'start',
+  'enumerator',
+  'template',
+  'continue',
+  'within',
+];
+
+const WITHIN_KEYS = HEADING_KEYS;
 
 const CONTINUE_STRINGS = ['continue', 'next'];
 
@@ -124,6 +133,22 @@ export function validateNumberingItem(
     if (defined(cont)) {
       output.continue = cont;
       output.enabled = output.enabled ?? true;
+    }
+  }
+  if (defined(value.within)) {
+    // `sections`/`h1` style aliases are also accepted
+    const within = validateString(value.within, incrementOptions('within', opts));
+    const normalized = within
+      ? ((NUMBERING_ALIAS as Record<string, string>)[within] ?? within)
+      : undefined;
+    if (normalized && WITHIN_KEYS.includes(normalized)) {
+      output.within = normalized;
+      output.enabled = output.enabled ?? true;
+    } else if (normalized) {
+      validationWarning(
+        `invalid value for numbering 'within': ${within} (expected one of ${WITHIN_KEYS.join(', ')})`,
+        opts,
+      );
     }
   }
   if (Object.keys(output).length === 0) return undefined;

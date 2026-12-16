@@ -5,6 +5,7 @@ export type NumberingItem = {
   template?: string;
   continue?: boolean;
   offset?: number; // only applies to title
+  within?: string; // number within a heading level, e.g. 'heading_1' -> 3.1, 3.2
 };
 
 export type Numbering = {

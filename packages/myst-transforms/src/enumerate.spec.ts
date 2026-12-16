@@ -55,6 +55,33 @@ describe('enumeration', () => {
     enumerateTargetsTransform(tree, { state });
     expect(state.getTarget('fig1')?.node.enumerator).toBe('FancyTemplateSoon.1');
   });
+  test('numbering within a heading level', () => {
+    const tree = u('root', [
+      u('heading', { identifier: 'h1', depth: 2 }),
+      u('proof', { kind: 'requirement', identifier: 'req-a' }),
+      u('proof', { kind: 'requirement', identifier: 'req-b' }),
+      u('heading', { identifier: 'h2', depth: 3 }),
+      u('proof', { kind: 'requirement', identifier: 'req-c' }),
+      u('heading', { identifier: 'h3', depth: 2 }),
+      u('proof', { kind: 'requirement', identifier: 'req-d' }),
+    ]);
+    const state = new ReferenceState('my-file.md', {
+      frontmatter: {
+        numbering: {
+          heading_1: { enabled: true },
+          heading_2: { enabled: true },
+          'proof:requirement': { enabled: true, within: 'heading_1' },
+        },
+      },
+      vfile: new VFile(),
+    });
+    enumerateTargetsTransform(tree, { state });
+    // Counts restart in each section and carry the section number
+    expect(state.getTarget('req-a')?.node.enumerator).toBe('1.1');
+    expect(state.getTarget('req-b')?.node.enumerator).toBe('1.2');
+    expect(state.getTarget('req-c')?.node.enumerator).toBe('1.3');
+    expect(state.getTarget('req-d')?.node.enumerator).toBe('2.1');
+  });
   test('sub-equations', () => {
     const tree = u('root', [
       u('mathGroup', { identifier: 'eq:1' }, [

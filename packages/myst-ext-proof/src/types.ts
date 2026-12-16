@@ -16,6 +16,7 @@ const PROOF_KINDS = [
   'proposition',
   'assumption',
   'theorem',
+  'requirement',
 ] as const;
 type ProofKinds = typeof PROOF_KINDS;
 

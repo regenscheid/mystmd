@@ -19,6 +19,9 @@ export const proofDirective: DirectiveSpec = {
     'prf:observation',
     'prf:proposition',
     'prf:assumption',
+    // NIST technical publications: normative requirement boxes
+    'requirement',
+    'prf:requirement',
   ],
   arg: {
     type: 'myst',

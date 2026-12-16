@@ -265,7 +265,10 @@ export async function build(session: ISession, files: string[], opts: BuildOpts)
     }
   } else {
     session.log.info(`📬 Performing exports:\n   ${exportLogList.join('\n   ')}`);
-    await localArticleExport(session, exportOptionsList, opts);
+    await localArticleExport(session, exportOptionsList, {
+      ...opts,
+      throwOnFailure: opts.throwOnFailure ?? opts.strict,
+    });
   }
   if (performSiteBuild) {
     const siteConfig = selectors.selectCurrentSiteConfig(session.store.getState());
