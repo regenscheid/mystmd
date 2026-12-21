@@ -210,7 +210,7 @@ export const containerHandler: Handler = (node, state) => {
   }
 
   // Existing logic for floating figures and tables (non-multipage or multipage handled by figure float)
-  const table = select('table', node) as Table | null;
+  const table = select('table', node) as Table | undefined;
   const containsTable = !!table;
   // The `multipage` variable here refers to the container's property, which might be true
   // if it's a long figure that happens to contain a table, distinct from a table

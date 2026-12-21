@@ -5,7 +5,9 @@ import { addIndexEntries } from './utils.js';
 
 export const TOTAL_TABLE_WIDTH = 886;
 
-type TableCell = SpecTableCell & { colspan?: number; width?: number | string };
+// `myst-spec`'s TableCell declares `width?: number`; the :widths: option also accepts
+// percentage strings, so drop the upstream `width` before widening it.
+type TableCell = Omit<SpecTableCell, 'width'> & { colspan?: number; width?: number | string };
 
 export function renderPColumn(width: number, align?: 'left' | 'center' | 'right') {
   const dimExpr =

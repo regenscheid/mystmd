@@ -12,6 +12,7 @@ However, we offer support for two analytics tracking systems:
 2. [Plausible](https://plausible.io/), which is privacy-friendly alternative to Google.
 
 These are set using template specific options in your site configuration using either an `analytics_google` or an `analytics_plausible` key.
+See [](#site-options) for more on site options and how to set them.
 
 ## Google Analytics
 
@@ -24,20 +25,24 @@ site:
     analytics_google: UA-XXXXX # Measurement ID or Tracking ID
 ```
 
+![](#page-site-options-note)
+
 See [Google Analytics docs](https://developers.google.com/analytics/devguides/collection/gtagjs) for more information on how to find this Measurement ID.
 
 ## Plausible
 
-Use the `site.options.analytics_plausible` configuration, with the contents being the **domain** you are tracking.
+Use `site.options.analytics_plausible`, set to the script URL from your site's installation snippet in Plausible (Settings > General > Tracking):
 
 ```yaml
 version: 1
 site:
   options:
-    analytics_plausible: mystmd.org # Domain(s) to track
+    analytics_plausible: https://plausible.io/js/pa-XXXXX.js
 ```
 
-See [Plausible docs](https://plausible.io/docs/plausible-script) for more information on how to find the domain. Note, you only copy in the contents of: `data-domain="COPY_THIS"`, which can be a comma-separated list for multiple domains.
+![](#page-site-options-note)
+
+See [Plausible docs](https://plausible.io/docs/plausible-script) for more information.
 
 ## Testing your integration
 

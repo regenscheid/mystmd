@@ -1,5 +1,6 @@
 import yaml from 'js-yaml';
-import { basename, extname, join } from 'node:path';
+import { basename, extname, join, relative } from 'node:path';
+import fs from 'fs-extra';
 import chalk from 'chalk';
 import { Inventory, Domains } from 'intersphinx';
 import { writeFileToFolder, tic, hashAndCopyStaticFile } from 'myst-cli-utils';
@@ -30,6 +31,7 @@ import { filterPages, loadProjectFromDisk } from '../project/load.js';
 import { DEFAULT_INDEX_FILENAMES } from '../project/fromTOC.js';
 import type { LocalProject, LocalProjectPage } from '../project/types.js';
 import { castSession } from '../session/cache.js';
+import type { Immutable } from 'immer';
 import type { ISession } from '../session/types.js';
 import { selectors } from '../store/index.js';
 import { watch } from '../store/reducers.js';
@@ -38,6 +40,7 @@ import { addWarningForFile } from '../utils/addWarningForFile.js';
 import { logMessagesFromVFile } from '../utils/logging.js';
 import { ImageExtensions } from '../utils/resolveExtension.js';
 import { resolveFrontmatterParts } from '../utils/resolveFrontmatterParts.js';
+import { copyStaticFiles } from '../utils/copyStaticFiles.js';
 import version from '../version.js';
 import { combineProjectCitationRenderers } from './citations.js';
 import { loadFile, selectFile } from './file.js';
@@ -47,9 +50,12 @@ import { finalizeMdast, postProcessMdast, transformMdast } from './mdast.js';
 import { toSectionedParts, buildHierarchy, sectionToHeadingLevel } from './search.js';
 import { SPEC_VERSION } from '../spec-version.js';
 import { cpus } from 'node:os';
+import { opendir } from 'node:fs/promises';
 
 const WEB_IMAGE_EXTENSIONS = [
   ImageExtensions.mp4,
+  ImageExtensions.webm,
+  ImageExtensions.avif,
   ImageExtensions.webp,
   ImageExtensions.svg,
   ImageExtensions.gif,
@@ -160,8 +166,26 @@ export async function writeMystXRefJson(session: ISession, states: ReferenceStat
   writeFileToFolder(filename, JSON.stringify(mystXRefs));
 }
 
+export async function writePublicJson(session: ISession) {
+  const paths = [];
+  const publicPath = session.publicPath();
+  const dir = await opendir(publicPath, { recursive: true });
+  for await (const path of dir) {
+    if (!path.isFile()) {
+      continue;
+    }
+    const subPath = relative(publicPath, join(path.parentPath, path.name));
+    paths.push(`/${subPath}`);
+  }
+
+  const filename = join(session.sitePath(), 'public.json');
+  writeFileToFolder(filename, JSON.stringify(paths));
+}
+
 export async function writeMystSearchJson(session: ISession, pages: LocalProjectPage[]) {
   const records = [...pages]
+    // Use `searchable` if set, otherwise leave out hidden pages
+    .filter((page) => page.searchable ?? !page.hidden)
     // Ensure deterministic ordering
     .sort((left, right) => {
       if (left.file < right.file) {
@@ -230,7 +254,7 @@ export async function writeMystSearchJson(session: ISession, pages: LocalProject
 export async function writeObjectsInv(
   session: ISession,
   states: ReferenceState[],
-  siteConfig: SiteConfig,
+  siteConfig: Immutable<SiteConfig>,
 ) {
   const inv = new Inventory({
     project: siteConfig?.title,
@@ -528,7 +552,7 @@ export async function processProject(
   session: ISession,
   siteProject: Partial<SiteProject>,
   opts?: ProcessProjectOptions,
-): Promise<LocalProject> {
+): Promise<Immutable<LocalProject>> {
   const toc = tic();
   const { log } = session;
   const {
@@ -545,7 +569,6 @@ export async function processProject(
     execute,
     maxSizeWebp,
     checkLinks,
-    strict,
   } = opts || {};
   if (!siteProject.path) {
     const slugSuffix = siteProject.slug ? `: ${siteProject.slug}` : '';
@@ -604,7 +627,7 @@ export async function processProject(
     pagesToTransform.map((page) =>
       postProcessMdast(session, {
         file: page.file,
-        checkLinks: checkLinks || strict,
+        checkLinks,
         pageReferenceStates,
         extraLinkTransformers,
         site: true,
@@ -628,6 +651,13 @@ export async function processProject(
         }
       }),
     );
+    // Write all static files
+    const projectConfig = selectors.selectLocalProjectConfig(
+      session.store.getState(),
+      siteProject.path,
+    );
+    const staticFiles = projectConfig?.static_files ?? [];
+    copyStaticFiles(session, staticFiles, session.publicPath(), siteProject.path);
     await Promise.all(
       pages.map(async (page) => {
         return writeFile(session, {
@@ -733,6 +763,7 @@ export async function processSite(session: ISession, opts?: ProcessSiteOptions):
     await writeMystXRefJson(session, states);
     // Search does not include parts
     await writeMystSearchJson(session, allPages);
+    await writePublicJson(session);
   }
   return true;
 }

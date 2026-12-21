@@ -318,11 +318,13 @@ cases:
       children:
         - type: math
           value: Ax = b
+          enumerated: false
         - type: math
           value: Cx = d
           enumerated: false
         - type: math
           value: Fx = g
+          enumerated: false
   - title: container numbering
     before:
       type: root

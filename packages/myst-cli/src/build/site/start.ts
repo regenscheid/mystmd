@@ -1,10 +1,12 @@
 import chalk from 'chalk';
 import cors from 'cors';
 import express from 'express';
+import type { Application } from 'express';
 import getPort, { portNumbers } from 'get-port';
 import { makeExecutable, killProcessTree } from 'myst-cli-utils';
 import type child_process from 'child_process';
 import { nanoid } from 'nanoid';
+import type { Server } from 'node:http';
 import { join } from 'node:path';
 import type WebSocket from 'ws';
 import { WebSocketServer } from 'ws';
@@ -15,6 +17,34 @@ import { createServerLogger } from './logger.js';
 import { buildSite } from './prepare.js';
 import { installSiteTemplate, getSiteTemplate } from './template.js';
 import { watchContent } from './watch.js';
+
+/*
+Find a free port close to the preferred port and bind to it.
+If that port was taken by the time we tried to bind, probe again and retry.
+ */
+async function listenOnPreferredPort(
+  app: Application,
+  host: string,
+  preferredPort?: number,
+): Promise<{ server: Server; port: number }> {
+  const tryListen = (port: number) =>
+    new Promise<Server>((resolve, reject) => {
+      const s = app.listen(port, host, () => resolve(s));
+      s.once('error', (err) => {
+        s.close();
+        reject(err);
+      });
+    });
+
+  const first = preferredPort ?? (await getPort({ port: portNumbers(3100, 3200) }));
+  try {
+    return { server: await tryListen(first), port: first };
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw err;
+    const second = await getPort({ port: portNumbers(3100, 3200) });
+    return { server: await tryListen(second), port: second };
+  }
+}
 
 const DEFAULT_HOST = 'localhost';
 const DEFAULT_START_COMMAND = 'npm run start';
@@ -39,7 +69,7 @@ export type StartOptions = ProcessSiteOptions &
  */
 export async function startContentServer(session: ISession, opts?: ServerOptions) {
   const host = opts?.serverHost || DEFAULT_HOST;
-  const port = opts?.serverPort ?? (await getPort({ port: portNumbers(3100, 3200) }));
+  let port = 0;
   const app = express();
   app.use(cors());
   app.get('/', (req, res) => {
@@ -53,12 +83,13 @@ export async function startContentServer(session: ISession, opts?: ServerOptions
   app.use('/', express.static(session.publicPath()));
   app.use('/content', express.static(session.contentPath()));
   app.use('/config.json', express.static(join(session.sitePath(), 'config.json')));
+  app.use('/public.json', express.static(join(session.sitePath(), 'public.json')));
   app.use('/objects.inv', express.static(join(session.sitePath(), 'objects.inv')));
   app.use('/myst.xref.json', express.static(join(session.sitePath(), 'myst.xref.json')));
   app.use('/myst.search.json', express.static(join(session.sitePath(), 'myst.search.json')));
-  const server = app.listen(port, host, () => {
-    session.log.debug(`Content server listening on port ${port}`);
-  });
+  const { server, port: boundPort } = await listenOnPreferredPort(app, host, opts?.serverPort);
+  port = boundPort;
+  session.log.debug(`Content server listening on port ${port}`);
   const wss = new WebSocketServer({
     noServer: true,
     path: '/socket',
@@ -78,25 +109,30 @@ export async function startContentServer(session: ISession, opts?: ServerOptions
   /**
    * Send a message to all connections.
    */
-  const sendJson = (data: { type: 'LOG' | 'RELOAD'; message?: string }) => {
+  const sendJson = (data: { type: 'LOG' | 'RELOAD'; message?: string; [s: string]: any }) => {
     Object.entries(connections).forEach(([, ws]) => {
       ws.send(JSON.stringify(data));
     });
   };
-  // Create log and reload functions for later
-  const log = (message: string) => sendJson({ type: 'LOG', message });
-  const reload = () => sendJson({ type: 'RELOAD' });
+
+  /**
+   * @deprecated Use the websocket server exposed via `sockets.wss` to broadcast
+   * messages directly instead.
+   */
+  const sendReload = () => sendJson({ type: 'RELOAD' });
 
   server.on('upgrade', (request, socket, head) => {
     wss.handleUpgrade(request, socket, head, (websocket) => {
       wss.emit('connection', websocket, request);
     });
   });
+
   const stop = () => {
     server.close();
     wss.close();
   };
-  return { host, port, reload, log, stop };
+
+  return { host, port, stop, sendReload, sendJson, wss, connections };
 }
 
 export function warnOnHostEnvironmentVariable(session: ISession, opts?: StartOptions): string {
@@ -123,62 +159,103 @@ export function warnOnHostEnvironmentVariable(session: ISession, opts?: StartOpt
   return DEFAULT_HOST;
 }
 
-export type AppServer = {
-  port: number;
-  process: child_process.ChildProcess;
-  stop: () => void;
+export type ServerInfo = {
+  port?: number;
+  process?: child_process.ChildProcess;
+  contentServer: Awaited<ReturnType<typeof startContentServer>>;
+  stop: () => Promise<void>;
 };
+
+/*
+Start the app server (npm start) on the given port.
+Rejects if the process exits before emitting the ready signal.
+*/
+async function tryStartAppServer(
+  mystTemplate: Awaited<ReturnType<typeof getSiteTemplate>>,
+  session: ISession,
+  host: string,
+  contentServer: Awaited<ReturnType<typeof startContentServer>>,
+  opts: StartOptions,
+  port: number,
+): Promise<ServerInfo> {
+  const appServer = { port, contentServer } as ServerInfo;
+  let started = false;
+  await new Promise<void>((resolve, reject) => {
+    const start = makeExecutable(
+      mystTemplate.getValidatedTemplateYml().build?.start ?? DEFAULT_START_COMMAND,
+      createServerLogger(session, {
+        host,
+        ready: () => {
+          started = true;
+          resolve();
+        },
+      }),
+      {
+        cwd: mystTemplate.templatePath,
+        env: {
+          ...process.env,
+          HOST: host,
+          CONTENT_CDN_PORT: String(contentServer.port),
+          PORT: String(port),
+          MODE: opts.buildStatic ? 'static' : 'app',
+          BASE_URL: opts.baseurl || undefined,
+        },
+        getProcess(proc) {
+          appServer.process = proc;
+          proc.on('exit', (code) => {
+            if (!started)
+              reject(new Error(`App server exited (code ${code}) before becoming ready`));
+          });
+        },
+      },
+    );
+    start().catch((e) => {
+      if (!started) reject(e);
+    });
+  });
+  appServer.stop = async () => {
+    if (appServer.process) await killProcessTree(appServer.process);
+    contentServer.stop();
+  };
+  return appServer satisfies ServerInfo;
+}
 
 export async function startServer(
   session: ISession,
   opts: StartOptions,
-): Promise<AppServer | undefined> {
+): Promise<ServerInfo | undefined> {
   // Ensure we are on the latest version of the configs
   await session.reload();
   const host = warnOnHostEnvironmentVariable(session, opts);
   const mystTemplate = await getSiteTemplate(session, opts);
   if (!opts.headless && !opts.template) await installSiteTemplate(session, mystTemplate);
   await buildSite(session, opts);
-  const server = await startContentServer(session, { ...opts, serverHost: host });
+  const contentServer = await startContentServer(session, { ...opts, serverHost: host });
   if (!opts.buildStatic) {
-    watchContent(session, server.reload, opts);
+    watchContent(session, contentServer.sendReload, opts);
   }
   if (opts.headless) {
-    const local = chalk.green(`http://${host}:${server.port}`);
+    const local = chalk.green(`http://${host}:${contentServer.port}`);
     session.log.info(
-      `\n🔌 Content server started on port ${server.port}!  🥳 🎉\n\n\n\t👉  ${local}  👈\n\n`,
+      `\n🔌 Content server started on port ${contentServer.port}!  🥳 🎉\n\n\n\t👉  ${local}  👈\n\n`,
     );
-    return undefined;
+    // Return a headless AppServer so callers (e.g. curvenote-cli's
+    // startServerWithLoggers) can still reach contentServer.sendJson to wire
+    // up websocket loggers. `port` and `process` are intentionally omitted
+    // since no template server is spawned.
+    return {
+      contentServer,
+      stop: async () => contentServer.stop(),
+    } satisfies ServerInfo;
   }
   session.log.info(
     `\n\n\t✨✨✨  Starting ${mystTemplate.getValidatedTemplateYml().title}  ✨✨✨\n\n`,
   );
-  const port = opts?.port ?? (await getPort({ port: portNumbers(3000, 3100) }));
-  const appServer = { port } as AppServer;
-  await new Promise<void>((resolve) => {
-    const start = makeExecutable(
-      mystTemplate.getValidatedTemplateYml().build?.start ?? DEFAULT_START_COMMAND,
-      createServerLogger(session, { host, ready: resolve }),
-      {
-        cwd: mystTemplate.templatePath,
-        env: {
-          ...process.env,
-          HOST: host,
-          CONTENT_CDN_PORT: String(server.port),
-          PORT: String(port),
-          MODE: opts.buildStatic ? 'static' : 'app',
-          BASE_URL: opts.baseurl || undefined,
-        },
-        getProcess(process) {
-          appServer.process = process;
-        },
-      },
-    );
-    start().catch((e) => session.log.debug(e));
-  });
-  appServer.stop = () => {
-    killProcessTree(appServer.process);
-    server.stop();
-  };
-  return appServer;
+  const first = opts?.port ?? (await getPort({ port: portNumbers(3000, 3100) }));
+  try {
+    return await tryStartAppServer(mystTemplate, session, host, contentServer, opts, first);
+  } catch {
+    const second = await getPort({ port: portNumbers(3000, 3100) });
+    return await tryStartAppServer(mystTemplate, session, host, contentServer, opts, second);
+  }
 }

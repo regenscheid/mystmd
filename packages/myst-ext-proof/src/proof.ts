@@ -1,28 +1,15 @@
 import type { DirectiveSpec, DirectiveData, GenericNode } from 'myst-common';
 import { addCommonDirectiveOptions, commonDirectiveOptions } from 'myst-directives';
+import { PROOF_KINDS } from './types.js';
+
+// e.g. 'prf:theorem' (legacy, kept for backward compatibility) and 'proof:theorem' (preferred)
+const KIND_ALIASES = PROOF_KINDS.flatMap((kind) => [`prf:${kind}`, `proof:${kind}`]);
 
 export const proofDirective: DirectiveSpec = {
   name: 'proof',
-  alias: [
-    'prf:proof',
-    'prf:theorem',
-    'prf:axiom',
-    'prf:lemma',
-    'prf:definition',
-    'prf:criterion',
-    'prf:remark',
-    'prf:conjecture',
-    'prf:corollary',
-    'prf:algorithm',
-    'prf:example',
-    'prf:property',
-    'prf:observation',
-    'prf:proposition',
-    'prf:assumption',
-    // NIST technical publications: normative requirement boxes
-    'requirement',
-    'prf:requirement',
-  ],
+  // NIST technical publications: normative requirement boxes also allow the bare
+  // `requirement` name; `prf:requirement`/`proof:requirement` come from PROOF_KINDS.
+  alias: [...KIND_ALIASES, 'requirement'],
   arg: {
     type: 'myst',
   },
@@ -58,7 +45,7 @@ export const proofDirective: DirectiveSpec = {
     }
     const proof = {
       type: 'proof',
-      kind: data.name !== 'proof' ? data.name.replace('prf:', '') : undefined,
+      kind: data.name !== 'proof' ? data.name.replace(/^(prf|proof):/, '') : undefined,
       enumerated,
       children: children as any[],
     };

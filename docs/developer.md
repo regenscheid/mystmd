@@ -23,6 +23,10 @@ However, for a developer it is important to understand that `mystmd` consists of
 1. An engine that converts input documents into an AST (abstract syntax tree).
 2. A renderer, that converts that AST into a given output format.
 
+:::{seealso} Learn more about the AST
+If the AST is unfamiliar, start with the [AST primer](xref:spec/ast-primer) for a short introduction to its structure.
+:::
+
 This model is equally applicable to exporting/converting static documents and rich web applications. Here's a workflow for static documents:
 
 ```{mermaid}
@@ -59,6 +63,7 @@ flowchart TB
 Walking through this last example, we see that invoking `myst start --headless` converts a set of input files into an AST, and serves the resulting AST via a content server.
 The **theme server** is a React app that knows how to style data, which it pulls in from the content server.
 The user interacts with the React app, which may trigger new fetches from the content server.
+For what happens inside the engine at each stage of the build, see [](#api:pipeline).
 
 ## Project-specific concepts
 
@@ -101,7 +106,7 @@ MyST has multiple renderers, themes, and templates that allow it to transform My
   - The [MyST React Renderer](https://github.com/jupyter-book/myst-theme/tree/main/packages/myst-to-react) generates React components out of MyST AST for use by the default MyST Themes. It provides a `<MyST />` component which can render MyST AST into a React tree.
   - The source code of the [default MyST Themes](https://github.com/jupyter-book/myst-theme/tree/main/themes), each of which use the React renderer. These themes are built and then published at the [`myst-templates` GitHub organization](https://github.com/myst-templates/book-theme) for consumption by users.
   - A React [context](https://react.dev/reference/react/useContext), named `ThemeContext` (defined [here in the `myst-theme` repository](https://github.com/jupyter-book/myst-theme/blob/main/packages/providers/src/theme.tsx)), is used to push state deeply into the tree, without having to pass it via props.
-- [`myst-templates`](https://github.com/myst-templates): An index of templates that convert rendered components into final outputs. These are similar to _MyST Themes_, but follow a more standard "template" structure to product static outputs.
+- [`myst-templates`](https://github.com/myst-templates): An index of templates that convert rendered components into final outputs. These are similar to _MyST Themes_, but follow a more standard "template" structure to produce static outputs.
 
 :::{error} to do — explain rendering
 
@@ -315,6 +320,8 @@ The build process uses unix commands that might not work properly on Windows.
 When building on Windows, use either WSL or a unix-like shell (such as Git Bash or MSYS2).
 ```
 
+(local-docs-workflows)=
+
 ### Local docs workflows (preview/build)
 
 To run a MyST server with your local changes and a preview of the documentation, run:
@@ -322,6 +329,10 @@ To run a MyST server with your local changes and a preview of the documentation,
 ```shell
 $ bun run docs
 ```
+
+This builds the `mystmd` packages, and starts a live-reloading preview server.
+
+The `docs/` plugins import several `myst-*` packages as `workspace:*` dependencies, so that they build against the source versions in this repository (not against npm). If you only change the plugins in `docs/*.mjs`, you will need to rebuild the packages and restart the server.
 
 ## Local development: myst-theme
 
@@ -397,6 +408,8 @@ No content or theme server is required for a static site build. Steps are:
 3. Build the site statically
 
 We'll use the mystmd docs site as an example.
+
+Under the hood, `mystmd build --html` starts myst-theme as a local Remix server, fetches each route as HTML, writes the results to disk, and runs a small post-processing pass (see [`packages/myst-cli/src/build/html/index.ts`](https://github.com/jupyter-book/mystmd/blob/main/packages/myst-cli/src/build/html/index.ts)).
 
 #### Build theme
 
@@ -560,7 +573,9 @@ When you publish a release, you upload a new version of the tool for package man
 
 - **Find the changesets PR**. This contains a list of the version updates that will be included with this release. [Here's an example of a release PR](https://github.com/jupyter-book/mystmd/pull/1896).
 - Review the changeset PR.
-  - Ensure that `mystmd` is in the changesets. Or you are intentially **not** releasing `mystmd` (this generally shouldn't happen), in which case the python and release notes are expected to fail.
+  - Ensure that either `mystmd` or `myst-cli` is in the changesets.
+    Or, ensure you are intentionally **not** releasing `mystmd` (this generally shouldn't happen), in which case the python and release notes are expected to fail.
+    See [](#changesets:myst-cli) for more explanation.
   - Ensure that private or non-existent packages like docs, etc. are not in the changesets (these will cause an early failure)
   - Ensure that there are no **new** myst packages that need to be published (see [](#release:new-package))
 - **Merge the changesets PR**. After merging that PR, [this GitHub action will make a release](https://github.com/jupyter-book/mystmd/blob/main/.github/workflows/release.yml).
@@ -574,7 +589,7 @@ When you publish a release, you upload a new version of the tool for package man
 
 #### Fixing errors during a release
 
-Ask for help the [`#release_coordination` Discord channel](https://discord.com/channels/1083088970059096114/1384242935645737141). The exact fix will depend where in the automated release things broke. Some tips:
+Ask for help in the [`#release_coordination` Discord channel](https://discord.com/channels/1083088970059096114/1384242935645737141). The exact fix will depend where in the automated release things broke. Some tips:
 
 - In general, do not revert a release PR, instead fix the errors (permissions, etc. with NPM/tokens) and merge any necessary fixes to `main`.
 - A `mystmd` tag at the right version is necessary for the release notes to run
@@ -616,8 +631,7 @@ The process for releasing `myst-theme` infrastructure is similar to the release 
 - **Check the GitHub Workflow to see if it completes**. Go to the [`myst-theme` workflows page](https://github.com/jupyter-book/myst-theme/actions) to track its progress.
   - The action will build the latest version of the theme infrastructure.
   - It updates the template files in the [`myst-templates` GitHub organization](https://github.com/myst-templates).
-  - [Here are the lines that update this template](https://github.com/jupyter-book/myst-theme/blob/
-  8283e4505fdb418355ca25ae114ba7bea3cec956/.github/workflows/release.yml#L39-L50).
+  - [Here are the lines that update this template](https://github.com/jupyter-book/myst-theme/blob/8283e4505fdb418355ca25ae114ba7bea3cec956/.github/workflows/release.yml#L39-L50).
   - [Here's an example run of this workflow](https://github.com/jupyter-book/myst-theme/actions/runs/15005221275).
 - Confirm that a GitHub release has been made. Once this happens and there are no errors, you're done!
 
@@ -755,6 +769,20 @@ For now, we try to abide by the following rules for version bumps:
 - **major**: Backward incompatible change to the underlying supported MyST data. These would be cases where a non-developer MyST user's project or site built with major version _N_ would not work with major version _N+1_. Currently, we never intentionally make these changes.
 - **minor**: Backward incompatible change to the JavaScript API, for example, changing the call signature or deleting an exported function. These can be a headache for developers consuming MyST libraries, but they do not break MyST content.
 - **patch**: For now, everything else is a patch: bug fixes, new features, refactors. This means some patch releases have a huge, positive impact on users and other patch releases are basically invisible.
+
+(changesets:myst-cli)=
+#### What if changesets doesn't bump `mystmd` or `myst-cli`?
+
+The auto-generated changesets release PR must list at least one changeset that bumps `mystmd` or `myst-cli`, or its CI will fail.
+This is because we *almost always* want to release a new `mystmd` on merge, which only happens if one of these is bumped.
+
+If you merge the changesets PR when neither is bumped, the release job of `mystmd-py` to PyPI will fail, and a GitHub release won't be made for the repository.
+The packages that we _did update_ will still be uploaded to NPM.
+Here's an example of this happening: [mystmd#2857](https://github.com/jupyter-book/mystmd/issues/2857).
+
+**You can still merge the Changesets PR if you want!**
+If you intentionally don't want a `mystmd` bump on this release, override the failing check and merge the release PR anyway.
+NPM still publishes everything else, and the PyPI and GitHub release jobs are an expected failure with nothing to fix afterwards.
 
 ## Packages in the mystmd repository
 

@@ -1,4 +1,5 @@
 export * from './addWarningForFile.js';
+export * from './copyStaticFiles.js';
 export * from './check.js';
 export * from './createTempFolder.js';
 export * from './defined.js';
@@ -14,6 +15,7 @@ export * from './resolveFrontmatterParts.js';
 export * from './shouldIgnoreFile.js';
 export * from './toc.js';
 export * from './uniqueArray.js';
+export * from './mutableCopy.js';
 export * from './github.js';
 export * from './whiteLabelling.js';
 export * from './fetchWithRetry.js';

@@ -1,5 +1,64 @@
 # mystmd
 
+## 1.15.0
+
+No changes in this release.
+
+## 1.14.0
+
+### Patch Changes
+
+- 5a2b22e: Update eslint package metadata
+
+## 1.13.0
+
+### Patch Changes
+
+- c63e74a: Update packaging metadata
+
+## 1.12.0
+
+### Patch Changes
+
+- 5d08362: Do not run npm link
+
+## 1.11.0
+
+### Patch Changes
+
+- 41782d2: `tex-to-typst` bumped to 0.0.21
+- 3252535: Allow `grid` directives to be used in `figure` directives
+- 95aa76d: Update package metadata
+- 659279c: Use NodeJS parallelism parallelism feature
+
+## 1.10.1
+
+## 1.10.0
+
+### Patch Changes
+
+- 53efcc7: Fix \left| and \right| delimeters (rely on upstream fix in tex-to-typst)
+- bb1dc1d: Append the index-redirect script to the end of `<head>` instead of the beginning, so other site `<head>` content (e.g. preloads, meta tags) is not affected by the script's placement.
+- 901c83b: Allow for myst.yaml as well as myst.yml.
+
+## 1.9.1
+
+### Patch Changes
+
+- 7820852: Updates to myst-execute to await closing connections for jupyter kernels
+
+## 1.9.0
+
+### Minor Changes
+
+- e8803fc: Redirect /foo/index.html to canonical URL (/foo/) to fix hydration.
+
+### Patch Changes
+
+- e8803fc: Don't check links with strict mode.
+
+## 1.8.3
+
 ## 1.8.2
 
 ## 1.8.1

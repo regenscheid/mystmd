@@ -69,7 +69,10 @@ site:
   options:
     favicon: my-favicon.ico
     logo: my-site-logo.svg
+    logo_dark: my-site-logo-dark.svg
 ```
+
+Use `logo` to specify the site logo (appears in the header, next to the site title) and, optionally, `logo_dark` to be used in dark mode.
 
 Below is a table of options for each theme bundled with MyST.
 
@@ -115,10 +118,33 @@ getting-started/
 If both `getting-started.md` and `getting-started/index.md` exist, the sibling file takes the slug `getting-started` first, and the folder's index file gets a deduplicated slug like `getting-started-1`.
 :::
 
+(site-redirects)=
+### Redirect old URLs
+
+When you rename or move a page, its URL changes.
+To keep old links working in the `book-theme`, list redirects under `site.options.redirects` in the form `/old-url -> /new-url`:
+
+```{code-block} yaml
+:filename: myst.yml
+site:
+  template: book-theme
+  options:
+    redirects:
+      - /old-page -> /new-page
+      - /guide/setup -> /guide/install
+```
+
+Both paths must start with `/` and are relative to your site's root (don't include `BASE_URL`).
+In static HTML builds, MyST will write a small page at the old URL that sends readers to the new one.
+
+(site-options-page)=
+
 ### Page Options
 
 Any option from `site.options` can be overridden per-page in the frontmatter under the `site` key.
-Note that the nesting is different: options are placed directly under `site:` in page frontmatter, not under `site.options:`.
+
+(page-site-options-note)=
+When setting an option from a page, omit the `options:` key - put it directly under `site:`, not `site.options:`. See [](#site-options-page).
 
 ```{code-block} yaml
 :filename: my-page.md
