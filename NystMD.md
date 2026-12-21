@@ -2,6 +2,9 @@
 
 This document describes features added to this MyST fork beyond the upstream MyST specification.
 
+**Upstream sync:** merged with `jupyter-book/main` at `171a7ff3` (2026-12-08).
+To update again, see [Updating from upstream](#updating-from-upstream).
+
 ---
 
 ## Table Directives
@@ -289,7 +292,7 @@ Place these definitions at the top of your template file (before mystmd's genera
 
 NIST technical publications state normative requirements in numbered boxes. The
 `requirement` directive (an alias of the `proof` directive, with kind
-`requirement`) renders one:
+`requirement`) renders one. `prf:requirement` and `proof:requirement` work too:
 
 ```
 :::{requirement}
@@ -379,3 +382,53 @@ Where the argument is not needed, `etoolbox`'s hooks avoid the question entirely
 A template render error is reported and no output is written. `myst build --strict` exits
 non-zero on it; without `--strict` the build continues and any earlier output file is left
 untouched, so check for `Template render error` in the log.
+
+---
+
+## Updating from upstream
+
+The fork's own commits sit on top of `jupyter-book/main`; merge, don't rebase.
+
+```bash
+git fetch jupyter-book
+git switch -c update-fork main
+git merge jupyter-book/main
+```
+
+Files the fork owns outright — `tables.ts`, `table.ts`, `field-list.ts`,
+`fieldList.ts`, `preamble.ts`, `abbreviations.ts` — rarely conflict. The ones
+that do are where the fork adds to a file upstream also edits:
+
+| File | What to watch for |
+|------|-------------------|
+| `myst-to-html/src/schema.ts` | Handler registration; upstream changed the handler API in unified 11 (`element(state, …)` / `state.all(node)`). Keep `abbreviationList`, `fieldList`, `field` in `mystHandlers`. |
+| `myst-spec/src/index.ts` | Explicit export list — re-add `Field`, `FieldList`, `AbbreviationList`. |
+| `myst-to-tex/src/container.ts` | Keep the multipage/longtable early-return branch. |
+| `myst-cli/src/process/mdast.ts` | Keep the `numbering.title.enabled` guard on the offset. |
+| `myst-ext-proof/src/proof.ts` | `requirement` lives in `PROOF_KINDS`; only the bare alias is appended. |
+| `myst-transforms/src/enumerate.ts` | The `enumerated = false` marking must stay scoped to `equation`/`subequation`. |
+
+After merging:
+
+```bash
+bun install && bun run build && bun run test
+bun run lint:format          # upstream uses oxfmt, not prettier
+```
+
+Run the suite serially if it looks flaky — several tests hit the network and
+fail under parallel turbo on upstream too:
+
+```bash
+npx turbo run test --concurrency 1
+```
+
+### Gotchas
+
+- The repo is **bun**-managed. Never run `npm install` here; it writes a
+  `package-lock.json` that does not belong in the tree.
+- `node.enumerated = false` in `enumerate.ts` exists so `myst-to-tex` emits
+  `equation*`. Applying it to headings, figures or tables makes LaTeX emit
+  `\section*` and makes Typst drop heading `<label>` anchors, which silently
+  breaks cross-references. Keep it scoped to math.
+- `myst-spec`'s `TableCell` declares `width?: number`; the `:widths:` option
+  also takes percentage strings, so `tables.ts` omits `width` before widening it.
