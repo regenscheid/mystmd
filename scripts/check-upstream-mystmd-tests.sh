@@ -32,18 +32,18 @@ echo "[info] Upstream HEAD: $(git -C "${WORKDIR}" rev-parse --short HEAD)"
 
 pushd "${WORKDIR}" >/dev/null
 
-echo "[step] npm ci"
-npm ci
+echo "[step] bun install"
+bun install
 
 echo "[step] turbo build (forced)"
 npx turbo build --force
 
 echo "[step] copy mystmd version"
-npm run copy:version -w mystmd
+bun run --cwd packages/mystmd copy:version
 
 echo "[step] run mystmd vitest"
 set +e
-npm exec -w mystmd vitest run
+(cd packages/mystmd && npx vitest run)
 TEST_EXIT=$?
 set -e
 
