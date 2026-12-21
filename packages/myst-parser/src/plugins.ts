@@ -25,7 +25,9 @@ export { plugin as mathPlugin } from './math.js';
  */
 function isTableRuleLine(line: string): boolean {
   const trimmed = line.trim();
-  return trimmed.length >= 2 && trimmed[0] === '+' && trimmed[1] === '-' && /^[+\-\s]+$/.test(trimmed);
+  return (
+    trimmed.length >= 2 && trimmed[0] === '+' && trimmed[1] === '-' && /^[+\-\s]+$/.test(trimmed)
+  );
 }
 
 /**

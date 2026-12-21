@@ -483,8 +483,7 @@ const handlers: Record<string, Handler> = {
       // so LaTeX resolves the number and keeps it in sync.
       const replaced = rendered.replace(node.enumerator, `\\ref{${id}}`);
       // Convert spaces before \ref to non-breaking ~ (LaTeX convention)
-      state.file.result =
-        out.slice(0, startPos) + replaced.replace(/\s+\\ref\{/g, '~\\ref{');
+      state.file.result = out.slice(0, startPos) + replaced.replace(/\s+\\ref\{/g, '~\\ref{');
     } else {
       // Unnumbered or name-only reference: wrap in \hyperref for a clickable link.
       state.file.result = out.slice(0, startPos) + `\\hyperref[${id}]{${rendered}}`;

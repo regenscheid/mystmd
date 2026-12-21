@@ -319,8 +319,15 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
         let spanIdx = 0;
         rowContent.forEach((cell, i) => {
           spanIdx += renderTableCell(
-            state, cell, i, spanIdx, columnProportions, rowContent.length,
-            columnAlignments, true, tableWidthFactor,
+            state,
+            cell,
+            i,
+            spanIdx,
+            columnProportions,
+            rowContent.length,
+            columnAlignments,
+            true,
+            tableWidthFactor,
           );
         });
         state.write(' \\\\');
@@ -349,8 +356,15 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
         let spanIdx = 0;
         rowContent.forEach((cell, i) => {
           spanIdx += renderTableCell(
-            state, cell, i, spanIdx, columnProportions, rowContent.length,
-            columnAlignments, true, tableWidthFactor,
+            state,
+            cell,
+            i,
+            spanIdx,
+            columnProportions,
+            rowContent.length,
+            columnAlignments,
+            true,
+            tableWidthFactor,
           );
         });
         state.write(' \\\\');
@@ -383,8 +397,15 @@ export function renderNodeToLatex(node: Table, state: ITexSerializer) {
     let spanIdx = 0;
     rowContent.forEach((cell, i) => {
       spanIdx += renderTableCell(
-        state, cell, i, spanIdx, columnProportions, rowContent.length,
-        columnAlignments, isHeaderRow, tableWidthFactor,
+        state,
+        cell,
+        i,
+        spanIdx,
+        columnProportions,
+        rowContent.length,
+        columnAlignments,
+        isHeaderRow,
+        tableWidthFactor,
       );
     });
     state.write(' \\\\');

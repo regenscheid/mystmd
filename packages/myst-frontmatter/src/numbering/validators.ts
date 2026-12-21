@@ -24,14 +24,7 @@ export const NUMBERING_KEYS = [
   ...HEADING_KEYS,
 ];
 
-const NUMBERING_ITEM_KEYS = [
-  'enabled',
-  'start',
-  'enumerator',
-  'template',
-  'continue',
-  'within',
-];
+const NUMBERING_ITEM_KEYS = ['enabled', 'start', 'enumerator', 'template', 'continue', 'within'];
 
 const WITHIN_KEYS = HEADING_KEYS;
 

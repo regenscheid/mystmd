@@ -20,7 +20,14 @@ type Options = {
 };
 
 // We will not replace abbreviation text inside of these nodes
-const doNotModifyParents = new Set(['link', 'crossReference', 'cite', 'code', 'abbreviation', 'abbreviationList']);
+const doNotModifyParents = new Set([
+  'link',
+  'crossReference',
+  'cite',
+  'code',
+  'abbreviation',
+  'abbreviationList',
+]);
 
 function replaceText(mdast: GenericParent, opts: Options) {
   if (!opts?.abbreviations || Object.keys(opts.abbreviations).length === 0) return;
@@ -96,7 +103,11 @@ export function abbreviationTransform(mdast: GenericParent, opts?: Options, vfil
     abbreviations = { ...(opts?.abbreviations ?? {}), ...directiveAbbreviations };
   }
 
-  if (Object.keys(abbreviations).length === 0 && (!opts?.abbreviations || Object.keys(opts.abbreviations).length === 0)) return;
+  if (
+    Object.keys(abbreviations).length === 0 &&
+    (!opts?.abbreviations || Object.keys(opts.abbreviations).length === 0)
+  )
+    return;
 
   const mergedOpts: Options = {
     ...opts,

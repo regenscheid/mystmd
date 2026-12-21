@@ -87,7 +87,7 @@ export const tableDirective: DirectiveSpec = {
     },
     rules: {
       type: String,
-      doc: "Internal table rules: none (default), rows (\\lightrule between body rows), columns (vertical separators), or grid (both).",
+      doc: 'Internal table rules: none (default), rows (\\lightrule between body rows), columns (vertical separators), or grid (both).',
     },
     float: {
       type: String,
@@ -208,7 +208,7 @@ export const listTableDirective: DirectiveSpec = {
     },
     rules: {
       type: String,
-      doc: "Internal table rules: none (default), rows (\\lightrule between body rows), columns (vertical separators), or grid (both).",
+      doc: 'Internal table rules: none (default), rows (\\lightrule between body rows), columns (vertical separators), or grid (both).',
     },
     float: {
       type: String,
@@ -415,7 +415,7 @@ export const csvTableDirective: DirectiveSpec = {
     },
     rules: {
       type: String,
-      doc: "Internal table rules: none (default), rows (\\lightrule between body rows), columns (vertical separators), or grid (both).",
+      doc: 'Internal table rules: none (default), rows (\\lightrule between body rows), columns (vertical separators), or grid (both).',
     },
     float: {
       type: String,

@@ -120,13 +120,9 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
     // Templates can override this with \renewcommand before \begin{document}.
     // \providecommand only defines if not already defined.
     if (data.bibliography === 'biblatex') {
-      preambleLines.push(
-        '\\providecommand{\\mystmdprintbibliography}[1]{\\printbibliography}',
-      );
+      preambleLines.push('\\providecommand{\\mystmdprintbibliography}[1]{\\printbibliography}');
     } else {
-      preambleLines.push(
-        '\\providecommand{\\mystmdprintbibliography}[1]{\\bibliography{#1}}',
-      );
+      preambleLines.push('\\providecommand{\\mystmdprintbibliography}[1]{\\bibliography{#1}}');
     }
   }
   if (data.hasGlossary) {
@@ -147,9 +143,7 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
     // Provide a thin horizontal rule command for use between table rows.
     // Requires the booktabs package (automatically loaded for all tables).
     // Templates can override this with \renewcommand.
-    preambleLines.push(
-      '\\providecommand{\\lightrule}{\\specialrule{0.25pt}{0pt}{0pt}}',
-    );
+    preambleLines.push('\\providecommand{\\lightrule}{\\specialrule{0.25pt}{0pt}{0pt}}');
   }
   if (data.hasTableWrap) {
     // Dispatch macro for class-based table wrappers.

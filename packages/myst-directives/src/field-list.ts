@@ -98,11 +98,10 @@ export const fieldListDirective: DirectiveSpec = {
 
       const field_name = match[1].trim();
       if (!field_name) {
-        fileError(
-          vfile,
-          `field-list: empty field name (line ${i + 1}): ${JSON.stringify(line)}`,
-          { node: data.node, ruleId: RuleId.directiveBodyCorrect },
-        );
+        fileError(vfile, `field-list: empty field name (line ${i + 1}): ${JSON.stringify(line)}`, {
+          node: data.node,
+          ruleId: RuleId.directiveBodyCorrect,
+        });
         return [];
       }
 

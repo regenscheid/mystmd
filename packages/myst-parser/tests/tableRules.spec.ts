@@ -4,13 +4,7 @@ import type { GenericParent } from 'myst-common';
 
 describe('Table horizontal rules (+--- syntax)', () => {
   test('simple +--- between body rows sets ruleAfter on preceding row', () => {
-    const md = [
-      '| A | B |',
-      '| --- | --- |',
-      '| 1 | 2 |',
-      '+---',
-      '| 3 | 4 |',
-    ].join('\n');
+    const md = ['| A | B |', '| --- | --- |', '| 1 | 2 |', '+---', '| 3 | 4 |'].join('\n');
     const tree = mystParse(md);
     const table = tree.children[0] as GenericParent;
     expect(table.type).toBe('table');
@@ -31,13 +25,7 @@ describe('Table horizontal rules (+--- syntax)', () => {
   });
 
   test('+---+---+ column-separated syntax also works', () => {
-    const md = [
-      '| A | B |',
-      '| --- | --- |',
-      '| 1 | 2 |',
-      '+---+---+',
-      '| 3 | 4 |',
-    ].join('\n');
+    const md = ['| A | B |', '| --- | --- |', '| 1 | 2 |', '+---+---+', '| 3 | 4 |'].join('\n');
     const tree = mystParse(md);
     const table = tree.children[0] as GenericParent;
     expect(table.children).toHaveLength(3);
@@ -64,12 +52,7 @@ describe('Table horizontal rules (+--- syntax)', () => {
   });
 
   test('no +--- rows means no ruleAfter on any row', () => {
-    const md = [
-      '| A | B |',
-      '| --- | --- |',
-      '| 1 | 2 |',
-      '| 3 | 4 |',
-    ].join('\n');
+    const md = ['| A | B |', '| --- | --- |', '| 1 | 2 |', '| 3 | 4 |'].join('\n');
     const tree = mystParse(md);
     const table = tree.children[0] as GenericParent;
     expect(table.children).toHaveLength(3);
@@ -79,13 +62,7 @@ describe('Table horizontal rules (+--- syntax)', () => {
   });
 
   test('+--- with trailing spaces works', () => {
-    const md = [
-      '| A | B |',
-      '| --- | --- |',
-      '| 1 | 2 |',
-      '+---   ',
-      '| 3 | 4 |',
-    ].join('\n');
+    const md = ['| A | B |', '| --- | --- |', '| 1 | 2 |', '+---   ', '| 3 | 4 |'].join('\n');
     const tree = mystParse(md);
     const table = tree.children[0] as GenericParent;
     expect(table.children).toHaveLength(3);
