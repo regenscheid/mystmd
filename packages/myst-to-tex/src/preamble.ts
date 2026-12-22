@@ -1,6 +1,7 @@
 import { writeTexLabelledComment } from 'myst-common';
 import { TexProofSerializer } from './proof.js';
 import { FIELD_LIST_PREAMBLE } from './fieldList.js';
+import { ASIDE_PREAMBLE } from './aside.js';
 import type { PreambleData } from './types.js';
 
 class TexGlossaryAndAcronymSerializer {
@@ -112,6 +113,9 @@ export function generatePreamble(data: PreambleData): { preamble: string; suffix
   if (data.hasFieldList) {
     preambleLines.push(FIELD_LIST_PREAMBLE);
   }
+  if (data.hasAside) {
+    preambleLines.push(ASIDE_PREAMBLE);
+  }
   if (data.hasIndex) {
     preambleLines.push('\\makeindex');
   }
@@ -206,6 +210,7 @@ export function mergePreambles(
   const hasTableRules = current.hasTableRules || next.hasTableRules;
   const hasTableWrap = current.hasTableWrap || next.hasTableWrap;
   const hasFieldList = current.hasFieldList || next.hasFieldList;
+  const hasAside = current.hasAside || next.hasAside;
   const bibFilename = current.bibFilename || next.bibFilename;
   const bibliography = current.bibliography || next.bibliography;
   const printGlossaries = current.printGlossaries || next.printGlossaries;
@@ -231,6 +236,7 @@ export function mergePreambles(
     hasTableRules,
     hasTableWrap,
     hasFieldList,
+    hasAside,
     bibFilename,
     bibliography,
     printGlossaries,

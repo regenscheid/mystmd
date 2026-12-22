@@ -286,6 +286,25 @@ Place these definitions at the top of your template file (before mystmd's genera
 \renewcommand{\mystmdprintbibliography}[1]{\bibliography{#1}}
 ```
 
+### Aside Boxes
+
+`mystmdaside` defaults to `framed`, the environment mystmd admonitions use, so
+asides inherit whatever styling a template already gives admonitions. Give them
+a look of their own by defining the environment before the mystmd preamble, or
+redefining it after:
+
+```latex
+\usepackage{tcolorbox}
+\newtcolorbox{mystmdaside}{
+  breakable, colback=blue!5, colframe=blue!60,
+  before={\par\vspace{4pt}}, after={\par\vspace{4pt}},
+}
+```
+
+A template that restyles `framed` as a box after a heading should keep the
+`\leavevmode\par` guard in it: a box opened while a heading's `\everypar` hook
+is still pending unbalances tagpdf's paragraph tagging.
+
 ---
 
 ## Requirement Boxes
@@ -319,6 +338,48 @@ is expected to define (see [Template Customization](#latex-template-customizatio
   title=Requirement~\thetcbcounter:, #1,
 }
 ```
+
+---
+
+## Asides in LaTeX
+
+Upstream renders `{aside}`, `{margin}`, `{sidebar}` and `{topic}` on the web but
+has no LaTeX handler for them, so their content is dropped from PDF output
+without an error -- only an `Unhandled LaTeX conversion for node of "aside"`
+warning. This fork renders them in the text flow:
+
+```
+:::{aside} SHA2 vs. SHA3
+HMAC-SHA-512 is used here because CNSA 2.0 does not allow
+Keccak-based PRFs in a KDF.
+:::
+```
+
+becomes
+
+```latex
+\begin{mystmdaside}
+\textbf{SHA2 vs. SHA3}\\
+HMAC-SHA-512 is used here because CNSA 2.0 does not allow
+Keccak-based PRFs in a KDF.
+\end{mystmdaside}
+```
+
+Notes:
+
+- **In the text flow, not the margin.** These asides routinely run to several
+  paragraphs and can hold tables; `\marginpar` cannot break across pages and
+  silently drops the overflow, so the box stays inline at full text width.
+- **All four directive names produce one `aside` node**, and `kind`
+  (`sidebar`, `topic`) is not distinguished in the output. A template that needs
+  to tell them apart can key off the class.
+- **The title** is a leading `admonitionTitle` child, rendered by that node's
+  own handler exactly as an admonition title is.
+- **`:label:` emits `\label`.** Asides are not numbered, so a reference to one
+  renders as `\hyperref`, which needs the label as its anchor.
+
+The `{card}` directive is still unhandled in LaTeX; its content is dropped from
+PDF output.
 
 ---
 

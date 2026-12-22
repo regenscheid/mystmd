@@ -18,6 +18,7 @@ export type PreambleData = {
   hasTableRules?: boolean;
   hasTableWrap?: boolean;
   hasFieldList?: boolean;
+  hasAside?: boolean;
   bibFilename?: string;
   bibliography?: 'natbib' | 'biblatex';
   printGlossaries?: boolean;
@@ -73,6 +74,7 @@ export type StateData = {
   hasTableRules?: boolean;
   hasTableWrap?: boolean;
   hasFieldList?: boolean;
+  hasAside?: boolean;
   mathPlugins: SimplifiedMathPlugins;
   imports: Set<string>;
 };

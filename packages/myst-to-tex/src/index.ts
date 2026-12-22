@@ -20,6 +20,7 @@ import type { FootnoteDefinition, Code, Heading } from 'myst-spec-ext';
 import { transformLegends } from './legends.js';
 import { proofHandler } from './proof.js';
 import { fieldListHandler, fieldHandler } from './fieldList.js';
+import { asideHandler } from './aside.js';
 
 export * from './types.js';
 export * from './preamble.js';
@@ -458,6 +459,7 @@ const handlers: Record<string, Handler> = {
     state.closeBlock(node);
   },
   container: containerHandler,
+  aside: asideHandler,
   proof: proofHandler,
   fieldList: fieldListHandler,
   field: fieldHandler,
@@ -718,6 +720,7 @@ const plugin: Plugin<[Options?], Root, VFile> = function (opts) {
         hasTableRules: state.data.hasTableRules,
         hasTableWrap: state.data.hasTableWrap,
         hasFieldList: state.data.hasFieldList,
+        hasAside: state.data.hasAside,
         bibFilename: opts?.bibFilename,
         bibliography: opts?.bibliography,
         printGlossaries: opts?.printGlossaries,

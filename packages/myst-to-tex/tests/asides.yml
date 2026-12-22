@@ -1,0 +1,120 @@
+title: myst-to-tex asides
+cases:
+  - title: titled aside renders in-line, not in the margin
+    mdast:
+      type: root
+      children:
+        - type: paragraph
+          children:
+            - type: text
+              value: 'Some text before an aside'
+        - type: aside
+          children:
+            - type: admonitionTitle
+              children:
+                - type: text
+                  value: 'Fast read'
+            - type: paragraph
+              children:
+                - type: text
+                  value: 'First paragraph of the aside.'
+            - type: paragraph
+              children:
+                - type: text
+                  value: 'Second paragraph of the aside.'
+        - type: paragraph
+          children:
+            - type: text
+              value: 'Some text after an aside'
+    latex: |-
+      Some text before an aside
+
+      \begin{mystmdaside}
+      \textbf{Fast read}\\
+      First paragraph of the aside.
+
+      Second paragraph of the aside.
+      \end{mystmdaside}
+
+      Some text after an aside
+  - title: aside without a title
+    mdast:
+      type: root
+      children:
+        - type: aside
+          children:
+            - type: paragraph
+              children:
+                - type: text
+                  value: 'No title on this one.'
+    latex: |-
+      \begin{mystmdaside}
+      No title on this one.
+      \end{mystmdaside}
+  - title: labelled topic is a cross-reference target
+    mdast:
+      type: root
+      children:
+        - type: aside
+          kind: topic
+          label: my-aside
+          identifier: my-aside
+          children:
+            - type: admonitionTitle
+              children:
+                - type: text
+                  value: 'A topic'
+            - type: paragraph
+              children:
+                - type: text
+                  value: 'Body of the topic.'
+    latex: |-
+      \begin{mystmdaside}
+      \label{my-aside}\textbf{A topic}\\
+      Body of the topic.
+      \end{mystmdaside}
+  - title: sidebar kind renders as the same in-line box
+    mdast:
+      type: root
+      children:
+        - type: aside
+          kind: sidebar
+          children:
+            - type: admonitionTitle
+              children:
+                - type: text
+                  value: 'Aside'
+            - type: paragraph
+              children:
+                - type: text
+                  value: 'Sidebars are not given a margin column in print.'
+    latex: |-
+      \begin{mystmdaside}
+      \textbf{Aside}\\
+      Sidebars are not given a margin column in print.
+      \end{mystmdaside}
+  - title: markup inside an aside body survives
+    mdast:
+      type: root
+      children:
+        - type: aside
+          children:
+            - type: admonitionTitle
+              children:
+                - type: text
+                  value: 'SHA2 vs. SHA3'
+            - type: paragraph
+              children:
+                - type: text
+                  value: 'A KDF based on '
+                - type: strong
+                  children:
+                    - type: text
+                      value: 'SHA2'
+                - type: text
+                  value: ' is needed; 100% of the time.'
+    latex: |-
+      \begin{mystmdaside}
+      \textbf{SHA2 vs. SHA3}\\
+      A KDF based on \textbf{SHA2} is needed; 100\% of the time.
+      \end{mystmdaside}
